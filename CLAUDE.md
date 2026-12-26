@@ -1,0 +1,43 @@
+# Marlee 4 Kids: site and 3D neighbourhood model
+
+Static site served by GitHub Pages at ourmarlee.ca from `main`. **Pushing `main` publishes it.** No build step: `index.html` loads ES modules from `model/`. Run locally with `python3 -m http.server 8000` (a `file://` page cannot load the model).
+
+## Owner's preferences
+- Accuracy first; say plainly what is guessed. The "How the model was made" section on the page must stay true when the model changes.
+- Rich, crafted, slightly painterly look. Tell the story **gently**: one fixed isometric angle, long lens, everything tied to scroll. No camera flights in the story.
+- Never put house numbers, people's names, plates or e-mails of private people in the model. Street and business names are fine.
+- Do not push, publish or contact anyone without being asked. Check every claim on the page against a City source: an early draft wrongly said no hydro poles would move (the City drawing says "explore relocation options").
+
+## Frame
+Metres. x = map east, z = map south, y = elevation - 165. Origin MTM10 (EPSG:2952) 309871.44, 4840178.57, rotated 14.199 degrees so streets run square. Area is 1176 x 1224 m (HX 588, HZ 612). Marlee is near x -285, Eglinton near z 320, Roselawn z -154, Allen x 0, Cedarvale station (13, 250).
+
+## Code (`model/js`)
+- `core.js` state `S`, shared uniforms `U`, `mat()` (Lambert patched with sky visibility, bounce light, lamps, snow, haze, today/built curtain), mesh builder `B`, sun and climate.
+- `ground.js` `buildings.js` `trees.js` `props.js` `station.js` `traffic.js` `sky.js`.
+- `bake.js` maps drawn at load: surface class, roof height, sky visibility. `post.js` HDR, two-scale AO, bloom, shafts, AgX colour, grain.
+- `beyond.js` invented surroundings, grass blades, downtown skyline at its true bearing. NOT survey data; kept in haze on purpose.
+- `app.js` story (`STOPS`, `storyPose`), explore mode, views, curtain. `window.marlee` is the console/test handle.
+
+Today vs built: `S.builtT` 0..1 is the screen position of the curtain (`U.uSplit`, pixels). Ground groups `now`/`next`, trees `gone`/`born` and `sweep: -1/1` materials discard on either side of it.
+
+## Data
+`model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `cover_fix` (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
+Sources: City of Toronto GIS and preliminary drawings T952L100-01/-02, OpenStreetMap, NRCan 1 m lidar. The City's 2025 aerial photo was only used to MEASURE colours and paving; its licence is unclear, so never publish it.
+
+Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, signals. Guessed: most wall materials (153 of 2,647 are tagged), windows, porches, tunnel depths and interiors, new tree spots, traffic and bike numbers. Some sites under construction in 2025 may be out of date.
+
+## Testing
+- `node tools/test/shot.mjs OUT "name|js|seconds" ...` takes GPU screenshots in WSL (env `PLAYWRIGHT`= path to playwright-core, `W H Q TOUCH EXPLORE=0`). About 20 s of start-up there is WSL shader compiling, not the page.
+- `node tools/test/winbench.mjs` times the page in real Windows Edge, and stops only its own browser. `X=file.js` can define `window.__x` for extra measurements.
+- Always LOOK at the pictures.
+
+## Lessons
+- Precompile after rendering one clipped mesh, or three.js builds every shader twice.
+- Shader hashes must use integers: `fract(sin())` style hashes gave seams on this GPU.
+- `poly()` keeps its distance table in `cum`; lanes keep road class in `c`. Sharing one name once made every moving car invisible with no error.
+- Check behaviour with numbers too: Marlee runs at 600 to 930 cars/h at rush hour between test runs; the real street has about 13,000 a day, so aim for the upper end.
+- Killing a Windows program started from WSL does not stop it; use PowerShell and match the profile name.
+- Vertices, not pixels, limit the wide view: keep far trees light.
+
+## Project status (as of December 2026, recheck)
+Council approved June 2024 (2024.IE14.4). May 2025 (2025.MM30.13) removed the Marlee and Elm Ridge bridge parts and paused the rest. Line 5 opened February 2026. No later decision was found.
