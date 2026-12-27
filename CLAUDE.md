@@ -5,6 +5,7 @@ Static site served by GitHub Pages at ourmarlee.ca from `main`. **Pushing `main`
 ## Owner's preferences
 - Accuracy first; say plainly what is guessed. The "How the model was made" section on the page must stay true when the model changes.
 - Rich, crafted, slightly painterly look. Tell the story **gently** and keep it **direct**: open on the first-person ride with a today / as designed switch, then Marlee today, then what the City designed (before/after), then winter (before/after too), then the route. After the opening it is one fixed isometric angle, long lens, tied to scroll. No camera flights: where the view changes place it dissolves (`dissolve()`). Leave out anything that does not argue for the project (the subway cutaway was cut from the story for that; it is still in Explore).
+- Page look: frosted glass, never solid white cards. One short caption at a time in a fixed spot, the today / as designed switch always right below it, facts pinned to the street (`pins` in `app.js`) instead of bullet lists, Join and Explore in the top bar. On phones captions stay under about 40% of the screen. Type is Bricolage Grotesque; the handwriting font is only for 'We ❤ Safe Streets'. No 13,000-vehicles paragraph.
 - Never put house numbers, people's names, plates or e-mails of private people in the model. Street and business names are fine.
 - Do not push, publish or contact anyone without being asked. Check every claim on the page against a City source: an early draft wrongly said no hydro poles would move (the City drawing says "explore relocation options").
 
@@ -29,7 +30,7 @@ Trees (`planting()`): any within the new street are `gone` when built; ones on b
 - `model/still-*.webp` are the ride's first frame (wide/tall, built/today). The page shows them at once and the switch works on them; the live model fades in on the same view. Retake them if the opening view, light or date changes (freeze the rider at `START`, hide the cards, 1920x1080 and 600x1298).
 - `boot()` only compiles what the ride can see. `late` objects arrive afterwards, spaced out so the ride does not stutter; the underground waits for the cutaway.
 - Shaders are the main cost (about 50 ms each on first draw, more for big ones). Reuse materials: `mat()` shares a program when the code is the same. Smooth noise is a texture lookup (`uNz`); do not go back to computing it.
-- Compile with `renderer.setRenderTarget(post.main)` set, or every shader is built twice. `renderer.info.programs.length` should be about 42 at `first`, 55 at `all` (`marlee.boot`).
+- Compile with `renderer.setRenderTarget(post.main)` set, or every shader is built twice. `renderer.info.programs.length` should be about 43 at `first`, 56 at `all` (`marlee.boot`).
 - Never resize the canvas to change sharpness: that blanks a frame (this was the flashing). `S.res` scales the internal picture instead.
 
 ## Data
@@ -47,12 +48,21 @@ Known gaps in the sources, already corrected: overhead wires in the lidar looked
 - Porches and stairs measure the free space first (`street()` in `buildings.js`) and turn along the wall if short of room.
 - Explore opens on `VIEWS.above`: 75 m over Eglinton looking up Marlee.
 
+- Turning cars give way (`conflicts`, `yielding` in `traffic.js`): each turn knows where it meets crosswalks and new bike routes. Today, turning cars stay behind bikes in the lane.
+- Buses: 109B/109C and 164 both ways on Marlee, turning round on Cedarvale's one-way driveway (`net.busway`, `L.loop`), plus 34 and 63 on Eglinton. Signs from the TTC feed, December 2026 (`SIGN`). There is no 163. The body follows a photo of TTC electric bus 6000. They stop only at their own stops and run more often than real ones.
+- The captions are switched by the small script in `index.html` (`caps`), so they also work before the model loads.
+
 ## Testing
 - `node tools/test/shot.mjs OUT "name|js|seconds" ...` takes GPU screenshots in WSL (env `PLAYWRIGHT`= path to playwright-core, `W H Q TOUCH EXPLORE=0`). About 20 s of start-up there is WSL shader compiling, not the page.
 - `node tools/test/winbench.mjs` times the page in real Windows Edge, and stops only its own browser. `X=file.js` can define `window.__x` for extra measurements.
 - Always LOOK at the pictures.
 
 ## Lessons
+- OSM splits Marlee into two one-way strands by Roselawn; `strand()` in `net.py` keeps them in their own lanes, or cars drive on the centre line.
+- Road pieces of 2 to 3 m hide queues: cars must look past them (`carStep`), or they pile up.
+- `shot.mjs` splits its arguments on `|`, so no `||` in the code given to it, and it serves the copy of the site it sits in.
+- To test a rare conflict, force it (place the car and the rider) and also run it with the fix off, or a clean result means nothing.
+- A wire in `net.wires` points to its poles by number: renumber when removing a pole.
 - See-through two-sided materials are drawn twice with flipped normals: set `forceSinglePass`.
 - Traffic must start on whichever street `S.built` says; the page now opens built.
 - Roselawn/Elm Ridge is ground class 4 (trail), not 3 (track): check both when changing the track. The City section shows it as dark asphalt.

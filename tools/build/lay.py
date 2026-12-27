@@ -22,6 +22,10 @@ def layers(poly):
     tr = [t.buffer(1.4) for t in tr if t.length > 5]; L['trail'] = unary_union(tr).difference(L['road']).difference(L['walk']).intersection(BB)
     fw = [ln(w) for w in W if w['tags'].get('highway') in ('footway', 'pedestrian') and w['tags'].get('footway') != 'crossing' and not any(w['tags'].get(k, 'no') != 'no' for k in ('indoor', 'tunnel', 'bridge', 'covered')) and w['tags'].get('level', '0') == '0' and w['tags'].get('layer', '0') == '0' and len(w['nodes']) > 1]
     L['foot'] = unary_union([f.buffer(.8) for f in fw]).difference(unary_union([L['road'], L['walk_all'].buffer(.05), L['trail'], bw, box(-60, 85, 60, 312), *L['bld']])).intersection(BB); L['foot'] = unary_union([q for q in shapely.get_parts(L['foot']) if q.area > 6])   # mapped paths the City sidewalk layer leaves out
+    # Cedarvale's one-way bus driveway: in beside the Allen, clockwise round the station, out to Eglinton; wider beside the bays
+    bus = [ln(w) for w in W if w['tags'].get('highway') == 'service' and w['tags'].get('bus') == 'yes' and ln(w).intersects(box(-70, 130, 110, 345))]
+    m = linemerge(unary_union(bus)); c = list(m.coords); c = c if c[0][0] < c[-1][0] else c[::-1]; L['busline'] = LineString(c)
+    L['busway'] = unary_union([L['busline'].buffer(3.7, cap_style='flat')] + [box(x-3.7, 226, x+3.7, 292) for x in (-20.2, 47.4)]).buffer(-1.2).buffer(1.2).difference(unary_union([L['road'], L['walk_all'], L['bridge']]))
     L['cut'] = []
     for f in load('cutcurb'):
         c = f['geometry']['coordinates']; c = c if isinstance(c[0][0], float) else c[0]; c = np.array(c); q = np.c_[ll2xz(c[:,0], c[:,1])]

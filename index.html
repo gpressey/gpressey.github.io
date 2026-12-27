@@ -7,7 +7,7 @@
 <meta name="description" content="Walk, ride and fly through a living 3D model of Marlee Avenue in Toronto, as it is today and with the Beltline Gap Connection built.">
 <meta property="og:title" content="Marlee 4 Kids – We ❤ Safe Streets"><meta property="og:image" content="https://www.ourmarlee.ca/model/poster.jpg"><meta property="og:description" content="See Marlee Avenue as it is, and as the City designed it: with a safe path for kids on bikes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light+Two&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Shadows+Into+Light+Two&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="model/page.css">
 <script>
 // fetch everything the model needs at once, instead of discovering it file by file
@@ -27,37 +27,28 @@ if (!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(nav
 <div id="load" role="status"><p id="loadmsg">Getting the street moving…</p><div id="bar"><i></i></div><button id="start" class="btn green" hidden>Load the 3D model (5 MB)</button></div>
 
 <main id="story">
-  <section class="step hero" data-act="hero">
-    <div class="card first">
-      <h1>Marlee 4 Kids</h1>
-      <p class="tag">We ❤ Safe Streets</p>
-      <p class="lead">The City drew up a plan to make <strong>Marlee Avenue</strong> safer for everyone. Let's make it happen.</p>
-      <div class="ridenow"><div class="seg wide" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="false">Marlee today</button><button data-built="1" aria-pressed="true">As designed</button></div>
-        <p class="small if-built">You're riding the bike track the City designed.</p><p class="small if-today">The same ride today: out in the lane with the cars.</p></div>
-      <p class="extra">Join your neighbours in calling for protected bike lanes and wider sidewalks for kids, seniors, and everyone in between.</p>
-      <p class="row"><a class="btn green" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join the Campaign →</a><button class="btn plain" data-do="explore">Explore the model</button></p>
-      <p class="small">Joining takes 30 seconds. No spam, ever. Scroll to see the plan.</p>
-    </div>
-  </section>
+  <header class="bar"><a class="mark" href="#top">Marlee 4 Kids</a><span></span><button class="btn glass" data-do="explore">Explore<span class="long"> the model</span></button><a class="btn green" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join →</a></header>
+  <section class="step hero" data-act="hero"><div class="card">
+    <h1>Marlee 4 Kids</h1><p class="tag">We ❤ Safe Streets</p>
+    <p class="lead">The City drew up a plan to make Marlee Avenue safer for everyone. Let's make it happen.</p></div></section>
   <section class="step" data-act="today"><div class="card">
     <h2>This is Marlee today</h2>
-    <p>About <strong>13,000 vehicles a day</strong> on one lane each way. The posted limit is 40 km/h. The City measured 15% of drivers going faster than <strong>52.8 km/h</strong>.</p>
-    <p>The sidewalks are narrow, and south of Roselawn there is nowhere to ride a bike except in traffic.</p>
-    <p>In ten years the project area saw <strong>343 collisions</strong>. One killed a person walking at Marlee and Eglinton.</p>
-    <p class="src">Source: <a href="https://www.toronto.ca/legdocs/mmis/2024/ie/bgrd/backgroundfile-245712.pdf">City staff report, May 2024</a> and <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/torontos-cycling-infrastructure/beltline-trail-gap-project/">project page</a></p></div></section>
+    <p class="fact"><b>343</b><span>collisions in the project area in ten years. One killed a person walking at Marlee and Eglinton.</span></p>
+    <p>South of Roselawn, the only place to ride a bike is in traffic.</p>
+    <p class="src"><a href="https://www.toronto.ca/legdocs/mmis/2024/ie/bgrd/backgroundfile-245712.pdf">City staff report, May 2024</a> · <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/torontos-cycling-infrastructure/beltline-trail-gap-project/">Project page</a></p></div></section>
   <section class="step long" id="s-build" data-act="build"><div class="card">
-    <h2>What the City designed</h2>
-    <ul><li>A raised two-way bike track on the west side, from Eglinton to Roselawn</li><li>A wider, accessible sidewalk beside it</li><li>Shorter crossings at Livingstone, Belgravia, Whitmore and Hopewell</li><li>A safe link over the Allen to the Kay Gardner Beltline</li><li>No through lanes for cars removed</li></ul>
-    <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button></p>
-    <p class="small">Keep scrolling to draw it across the street, or drag the line yourself.</p></div></section>
+    <h2>This is what the City designed</h2>
+    <p>Room to walk and a safe place to ride, from Eglinton to Roselawn and over the Allen to the Beltline. No through lanes for cars are removed.</p></div></section>
   <section class="step long" data-act="seasons"><div class="card">
     <h2>People live here all year</h2>
-    <p>Kids walk home from school in January. Seniors walk to the bus in the snow. A street has to work on those days too.</p>
-    <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button></p></div></section>
+    <p>Kids walk home from school in January. Seniors walk to the bus in the snow. The street has to work then too.</p></div></section>
   <section class="step" data-act="ride"><div class="card">
     <h2>All the way to the Beltline</h2>
-    <p>Follow the new track up Marlee, along Roselawn and over the Allen to the Kay Gardner Beltline. Now picture your kid riding beside you.</p>
-    <p class="row seg"><button data-ride="0">Ride it today</button><button data-ride="1">Ride it as designed</button></p></div></section>
+    <p>Up Marlee, along Roselawn, over the Allen. Picture your kid riding beside you.</p>
+    <p class="row"><button class="btn green" data-ride="1">Ride the new track</button><button class="btn glass" data-ride="0">Ride it today</button></p></div></section>
+  <div class="dock"><p class="hint"><span class="h-hero if-built">This is the plan. Tap to see the street today.</span><span class="h-hero if-today">This is today, in with the cars. Tap to see the plan.</span><span class="h-line">Tap to see the difference, or drag the line.</span></p>
+    <div class="seg wide" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="false">Today</button><button data-built="1" aria-pressed="true">As designed</button></div>
+    <p class="cue" aria-hidden="true">Scroll for the story ↓</p></div>
 </main>
 
 <div id="campaign">
@@ -68,23 +59,22 @@ if (!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(nav
   <section class="write" id="write"><h2>Write to our Councillor</h2><p>Send a quick note to Councillor Colle and Mayor Chow asking them to move these projects forward.</p>
     <div class="letter">Dear Councillor Colle and Mayor Chow,
 
-I am a resident of Marlee Village writing to express my strong support for protected bike lanes and pedestrian improvements on Marlee Avenue and Eglinton.
+I live in Marlee Village. Please move ahead with the Beltline Gap Connection, including the Marlee Avenue section, and with EglintonTOday.
 
-I urge you to move forward with both the Beltline Gap Connection and the EglintonTOday improvements without further delay. As our neighbourhood grows denser around Glencairn Station, safe and accessible streets are essential — for children biking to school, seniors walking to services, and everyone getting around day to day.
-
-Our community deserves streets that work for everyone. Please prioritize these projects.
+Kids biking to school and seniors walking to the bus need a safe street. The City has already drawn the plan. Please build it.
 
 Thank you,
 [Your name]
 [Your address, optional]</div><p class="note">Your own words carry extra weight. Feel free to personalize before sending.</p>
     <p class="row mid"><button class="mailchip" data-mail="councillor_colle8@toronto.ca">📋 councillor_colle8@toronto.ca</button><button class="mailchip" data-mail="mayor_chow@toronto.ca">📋 mayor_chow@toronto.ca</button></p>
-    <a class="btn blue" href="mailto:councillor_colle8@toronto.ca,mayor_chow@toronto.ca?subject=Please%20move%20forward%20with%20safe%20streets%20on%20Marlee%20Avenue&body=Dear%20Councillor%20Colle%20and%20Mayor%20Chow%2C%0A%0AI%20am%20a%20resident%20of%20Marlee%20Village%20writing%20to%20express%20my%20strong%20support%20for%20protected%20bike%20lanes%20and%20pedestrian%20improvements%20on%20Marlee%20Avenue%20and%20Eglinton.%0A%0AI%20urge%20you%20to%20move%20forward%20with%20both%20the%20Beltline%20Gap%20Connection%20and%20the%20EglintonTOday%20improvements%20without%20further%20delay.%20As%20our%20neighbourhood%20grows%20denser%20around%20Glencairn%20Station%2C%20safe%20and%20accessible%20streets%20are%20essential%20%E2%80%94%20for%20children%20biking%20to%20school%2C%20seniors%20walking%20to%20services%2C%20and%20everyone%20getting%20around%20day%20to%20day.%0A%0AOur%20community%20deserves%20streets%20that%20work%20for%20everyone.%20Please%20prioritize%20these%20projects.%0A%0AThank%20you%2C%0A%5BYour%20name%5D%0A%5BYour%20address%2C%20optional%5D">Open in Email App ✉️</a></section>
-  <section class="more"><h2>Want to do more?</h2><p>Interested in volunteering or picking up a lawn sign? <a href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Let us know when you sign up</a> and we'll be in touch.</p>
+    <a class="btn blue" href="mailto:councillor_colle8@toronto.ca,mayor_chow@toronto.ca?subject=Please%20move%20forward%20with%20safe%20streets%20on%20Marlee%20Avenue&body=Dear%20Councillor%20Colle%20and%20Mayor%20Chow%2C%0D%0A%0D%0AI%20live%20in%20Marlee%20Village.%20Please%20move%20ahead%20with%20the%20Beltline%20Gap%20Connection%2C%20including%20the%20Marlee%20Avenue%20section%2C%20and%20with%20EglintonTOday.%0D%0A%0D%0AKids%20biking%20to%20school%20and%20seniors%20walking%20to%20the%20bus%20need%20a%20safe%20street.%20The%20City%20has%20already%20drawn%20the%20plan.%20Please%20build%20it.%0D%0A%0D%0AThank%20you%2C%0D%0A%5BYour%20name%5D%0D%0A%5BYour%20address%2C%20optional%5D">Open in Email App ✉️</a></section>
+  <section class="more"><h2>Want to do more?</h2><p>Join your neighbours in calling for protected bike lanes and wider sidewalks. Tell us if you'd like to volunteer or put up a lawn sign.</p>
+    <p class="row mid"><a class="btn green" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join the Campaign →</a></p><p class="note">Takes 30 seconds. No spam, ever.</p>
     <img src="child-bike_no-bg.PNG" alt="Child's drawing of a kid riding a bike" loading="lazy"></section>
   <section class="about"><details><summary>How the model was made, and what is estimated</summary>
     <p><strong>Measured.</strong> Ground heights come from one-metre lidar. Building outlines, curbs, sidewalks and poles come from City of Toronto mapping; about 35 building outlines and some footpaths the City map lacks come from OpenStreetMap or the lidar. Roof shapes and tree heights were fitted to the lidar, and roof colours to the City's 2025 aerial photo. Tree species come from City street-tree records where they exist. Bus stops, signals, trails, platforms and shop names come from the City, the TTC and OpenStreetMap.</p>
     <p><strong>The project.</strong> Curbs, track, sidewalk, bus platforms and crossings were traced from the City's preliminary design drawings (T952L100-01 and -02, 2025). The design was never final. New trees and planting are shown where the drawings leave room, not at confirmed spots. The two concrete medians beside Roselawn are removed, as the drawing says. Trees standing where the new track or sidewalk would go are taken out of the designed view; the City has not said which would stay.</p>
-    <p><strong>Estimated.</strong> Most wall materials, windows, doors and porches are typical of the area, not surveyed house by house. Tunnel depths and station interiors are approximate. Traffic, people, bikes and weather are a simulation of a typical day. Everything past the hazy edge is invented filler. The mist in wide views is there to point out the project, not to show weather. The bright green on the bike track in the tour is a highlight; the design has green paint only at crossings. The model shows more people biking once the track is built. That is an illustration, not a forecast.</p>
+    <p><strong>Estimated.</strong> Most wall materials, windows, doors and porches are typical of the area, not surveyed house by house. Tunnel depths and station interiors are approximate. Traffic, people, bikes and weather are a simulation of a typical day. Buses follow the TTC's December 2026 routes and signs (109, 164, 34 and 63) but pass more often than the real ones. They are modelled on the TTC's electric bus; the real routes use a mix of buses. Everything past the hazy edge is invented filler. The mist in wide views is there to point out the project, not to show weather. The bright green on the bike track in the tour is a highlight; the design has green paint only at crossings. The model shows more people biking once the track is built. That is an illustration, not a forecast.</p>
     <p>Contains information licensed under the Open Government Licences of the City of Toronto and Canada. Map data © OpenStreetMap contributors. Built with three.js.</p></details></section>
   <footer><p>A community campaign by Marlee Village residents · <a href="https://www.ourmarlee.ca">ourmarlee.ca</a></p></footer>
 </div>
@@ -106,6 +96,14 @@ Thank you,
 <div class="toast" id="toast" role="status"></div>
 <script>
 document.addEventListener('click', e => { const b = e.target.closest('[data-mail]'); if (!b) return; navigator.clipboard.writeText(b.dataset.mail).then(() => { const t = document.getElementById('toast'); t.textContent = b.dataset.mail + ' copied!'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }); });
+</script>
+<script>
+// one caption at a time: the step in the middle of the screen shows its words
+{ const st = [...document.querySelectorAll('.step')], camp = document.getElementById('campaign'), B = document.body; let was;
+  const caps = () => { if (B.classList.contains('exploring')) return; const m = innerHeight * .5; let k = 0; st.forEach((e, i) => { if (e.getBoundingClientRect().top <= m) k = i; }); const act = camp.getBoundingClientRect().top < innerHeight * .8 ? 'end' : st[k].dataset.act; if (act === was) return; was = act; B.dataset.act = act; st.forEach(e => e.classList.toggle('on', e.dataset.act === act)); };
+  addEventListener('scroll', caps, { passive: true }); addEventListener('resize', caps); caps();
+  document.querySelector('.mark').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0 }); });
+  st.forEach(e => e.addEventListener('focusin', () => { if (!e.classList.contains('on')) scrollTo(0, scrollY + e.getBoundingClientRect().top + 10); })); }
 </script>
 <script type="module">
 // until the model runs, the switch works on two stills of the same view

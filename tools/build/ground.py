@@ -84,7 +84,7 @@ def curbs(roadp, h, cut, clip, low=()):
 def main():
     global LAY; from lay import layers; LAY = layers(poly); pickle.dump(LAY, open('work/layers.pkl', 'wb'))
     h = heights(); np.save('work/h.npy', h)
-    P = LAY['project']; road, walk = LAY['road'], LAY['walk']; zone = P['zone']; shapely.prepare(zone)
+    P = LAY['project']; road, walk = unary_union([LAY['road'], LAY['busway']]), LAY['walk']; zone = P['zone']; shapely.prepare(zone)
     gx = -HX+G*np.arange(NX); gz = -HZ+G*np.arange(NZ); XX, ZZ = np.meshgrid(gx, gz); cells = np.c_[XX.ravel(), ZZ.ravel()]
     bx = shapely.box(cells[:,0], cells[:,1], cells[:,0]+G, cells[:,1]+G); inz = shapely.intersects(zone, bx)
     now = [(1, road), (2, unary_union([walk, LAY['median'], LAY['foot']])), (4, LAY['trail'])]

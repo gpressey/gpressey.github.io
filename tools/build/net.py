@@ -59,11 +59,21 @@ sig = [np.array(ll2xz(*f['geometry']['coordinates'][:2])) for f in load('signal'
 nid = {n: i for i, n in enumerate(ends)}; nodes = []
 for n, es in ends.items():
     q = es[0][0]['p'][es[0][1]]; dd = [np.hypot(*(s-q)) for s in sig]; j = int(np.argmin(dd)); nodes.append([*r2(q), j if dd[j] < 24 and len(es) > 1 else -1])
+# South of Roselawn OSM draws Marlee as two one-way strands. Keep each in its own lane: southbound between the west curb and the median (or the drawn centre line),
+# northbound in the curb lane, both easing into the ordinary two-way street by z = -106.
+def strand(e, z, built):
+    south = e['p'][-1][1] > e['p'][0][1]
+    if not built: return np.interp(z, [-154, -141, -129, -120, -112, -106], [-297.0, -297.2, -296.8, -296.0, -294.4, -293.1] if south else [-288.6, -288.0, -287.8, -287.8, -288.2, -288.5])
+    zz = np.maximum(z, -137.); c = project.mx(zz, 5); w = np.clip((-106-z)/14, 0, 1)
+    if south: return np.where(z < -137, np.interp(z, [-154, -137], [-296.6, float(project.mx(-137, 4)+project.mx(-137, 5))/2]), (project.mx(zz, 4)+c)/2)
+    return np.where(z < -137, np.interp(z, [-154, -137], [-289.4, -288.6]), (c+1.7)*(1-w)+(c+3.2+project.mx(zz, 6))/2*w)
+is_strand = lambda e: e['n'] == 'Marlee Avenue' and e['o'] and -156 < e['p'][:,1].min() and e['p'][:,1].max() < -100
 OUT['nodes'] = nodes; OUT['signals'] = r2(sig); OUT['edges'] = []
 for e in edges:
     y = ybr(e['p'], e['br']); d = dict(a=nid[e['a']], b=nid[e['b']], c=e['c'], o=e['o'], w=round(e['w'], 2), n=e['n'], p=r2(np.c_[e['p'][:,0], y, e['p'][:,1]].ravel()), br=e['br'])
     x, z = e['p'].T                                      # 'built' alignment
     if e['n'] == 'Marlee Avenue' and ((z > -137) & (z < 322)).any() and np.hypot(*np.diff(e['p'], axis=0).T).sum() > 3: t = np.clip((322-z)/12, 0, 1)*np.clip((z+145)/12, 0, 1); X = x*(1-t)+project.mx(z, 5)*t; d['q'] = r2(np.c_[X, y, z].ravel())
+    if is_strand(e): zs = np.linspace(z[0], z[-1], 17); ys = np.interp(zs, np.sort(z), y[np.argsort(z)]); d['p'] = r2(np.c_[strand(e, zs, 0), ys, zs].ravel()); d['q'] = r2(np.c_[strand(e, zs, 1), ys, zs].ravel())
     if e['n'] in ('Roselawn Avenue', 'Elm Ridge Drive') and ((x > -281) & (x < 52)).any(): t = np.clip((x+281)/10, 0, 1)*np.clip((52-x)/8, 0, 1); zc = np.where(x < -42, project.rz(x, 2), np.interp(x, [-42, 44], [-162.4, -168.3])); d['q'] = r2(np.c_[x, y, z*(1-t)+zc*t].ravel())
     OUT['edges'].append(d)
 print('edges', len(edges), 'nodes', len(nodes), 'signals', len(sig))
@@ -162,6 +172,7 @@ OUT['benches'] = [[*r2([p[0], sm(H, *p), p[1]]), facing(p)] for p, q in pts('ben
 OUT['rings'] = [[*r2([p[0], sm(H, *p), p[1]]), facing(p)] for p, q in pts('bikepark') if inb(p)]
 OUT['stops'] = [[*r2([p[0], sm(H, *p), p[1]]), facing(p), q['STOP_NAME'], sorted({s.split(' - ')[-1].strip().split(' ')[0] for s in (q['TRIP_HEADSIGNS'] or '').split(',') if ' - ' in s})] for p, q in pts('stop') if inb(p) and 'Platform' not in q['STOP_NAME']]
 OUT['bridges'] = [dict(ct=r2(b['ct']), ax=r2(b['ax']), s=[round(b['s0'], 2), round(b['s1'], 2)], full=r2(np.array(b['full'].exterior.coords)), road=r2(np.array(b['road'].exterior.coords)), y=r2([BR(b['ct']+b['ax']*s) for s in np.linspace(b['s0'], b['s1'], 9)])) for b in BRS if inb(b['ct'], 0)]
+OUT['busway'] = r2(np.array([L['busline'].interpolate(s).coords[0] for s in np.arange(0, L['busline'].length, 3.)]))
 OUT['greenway'] = r2(np.array(L['greenway'].coords))
 OUT['trail'] = [r2(np.array(t.intersection(BB).coords)) for t in L['trail_lines'] if t.intersects(BB) and t.length > 20 and t.intersection(BB).geom_type == 'LineString']
 # ---------------------------------------------------------------- markings  (white 0, yellow 1, green 2, blue-grey 3)
@@ -189,6 +200,9 @@ for e in edges:
     if p is None: continue
     hw = e['w']
     if e['n'] == 'Marlee Avenue' or e['n'] in ('Roselawn Avenue', 'Elm Ridge Drive', 'Glencairn Avenue', 'Oakwood Avenue') and not e['o']:
+        if e['n'] == 'Marlee Avenue' and e['o']:                # beside the medians: yellow on the median side only
+            if not is_strand(e): path('auto', p, .12, 1, None, -(min(hw, 2.6)-.3)); path('auto', p, .1, 0, None, min(hw, 2.6)-1.2)
+            continue
         path('auto', p, .12, 1)
         if e['n'] == 'Marlee Avenue' and p[:,1].max() < -165:   # painted bike lanes north of Roselawn, as today
             path('auto', p, .1, 0, None, hw-1.75); path('auto', p, .1, 0, None, -hw+1.75)
@@ -199,6 +213,8 @@ for e in edges:
             for s in (-1, 1): path('auto', p, .1, 0, (3, 6), s*3.35); path('auto', p, .1, 0, None, s*min(6.6, hw-1.3))
     elif e['c'] == 0:
         path('auto', p, .12, 0, (3, 9), 0 if hw > 3 else 0); path('auto', p, .12, 0, None, hw-.7); path('auto', p, .12, 1, None, -hw+.7)
+for ln_ in ([(-295.25, -138.8), (-294.95, -128)], [(-293.75, -138.8), (-293.6, -128)]): path('now', ln_, .12, 1)
+path('now', [(-294.3, -127), (-292.4, -116), (-290.9, -107)], .12, 1); path('now', [(-289.95, -138.8), (-289.75, -122)], .1, 0)
 def zebra(k, l, w=2.8, rd=None):
     g = l.intersection((rd or allroad).buffer(-.25))
     for s in getattr(g, 'geoms', [g]):
