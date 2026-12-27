@@ -87,8 +87,8 @@ def main():
     P = LAY['project']; road, walk = LAY['road'], LAY['walk']; zone = P['zone']; shapely.prepare(zone)
     gx = -HX+G*np.arange(NX); gz = -HZ+G*np.arange(NZ); XX, ZZ = np.meshgrid(gx, gz); cells = np.c_[XX.ravel(), ZZ.ravel()]
     bx = shapely.box(cells[:,0], cells[:,1], cells[:,0]+G, cells[:,1]+G); inz = shapely.intersects(zone, bx)
-    now = [(1, road), (2, walk), (4, LAY['trail'])]
-    keep = P['zone']; walk2 = unary_union([walk.difference(unary_union([P['track'], P['buffer'], P['trail'], P['rbuffer'], P['ramp'], P['platform'], P['greenway']])), P['walk']]).difference(P['mouths'])
+    now = [(1, road), (2, unary_union([walk, LAY['median'], LAY['foot']])), (4, LAY['trail'])]
+    keep = P['zone']; walk2 = unary_union([unary_union([walk, LAY['foot']]).difference(unary_union([P['track'], P['buffer'], P['trail'], P['rbuffer'], P['ramp'], P['platform'], P['greenway']])), P['walk']]).difference(P['mouths'])
     nxt = [(8, P['crossride']), (5, P['beds'].intersection(keep)), (7, P['platform']), (3, P['track'].difference(P['mouths'])), (4, unary_union([P['trail'], P['ramp'], P['greenway'], LAY['trail']])), (6, unary_union([P['buffer'], P['rbuffer']]).difference(P['mouths'])), (1, P['road']), (2, walk2)]
     jobs = []; tag = []
     TS = 98; tile = lambda c: (np.floor((c[:,0]+HX+.1)/TS)*100+np.floor((c[:,1]+HZ+.1)/TS)).astype(int)

@@ -83,6 +83,37 @@ for w in fw:
             if BB.buffer(-1).contains(l) and l.length > .3:
                 p = np.array(l.segmentize(8).coords); y = ybr(p, 0)+(0.0 if cr else .06); a, b = fn.setdefault(cur[0], len(fn)), fn.setdefault(cur[-1], len(fn)); Fo.append([a, b, int(cr), r2(np.c_[p[:,0], y, p[:,1]].ravel())])
             cur = [n]
+# keep people on the pavement: OpenStreetMap lines are moved to the middle of the surveyed sidewalk, and get a second course for the rebuilt street
+WS = L['walk_all'].difference(road); core = WS.buffer(-.5); shapely.prepare(WS)
+def node_now(p):
+    q = Point(p)
+    if core.contains(q) or q.distance(core) > 2.5: return np.array(p, float)
+    return np.array(nearest_points(core, q)[0].coords[0])
+def course(p):
+    p = np.array(LineString(p).segmentize(4).coords); d = np.gradient(p, axis=0); d /= np.hypot(*d.T)[:, None]+1e-9; n = np.c_[-d[:,1], d[:,0]]; o = p.copy(); hw = []
+    for i in range(1, len(p)-1):
+        g = LineString([p[i]-n[i]*3.5, p[i]+n[i]*3.5]).intersection(WS); g = [x for x in getattr(g, 'geoms', [g]) if x.length > .7]; q = Point(p[i])
+        if g:
+            x = min(g, key=lambda x: x.distance(q))
+            if x.distance(q) < 2.2 and x.length < 6: o[i] = x.interpolate(.5, normalized=True).coords[0]; hw.append(x.length/2)
+    if len(o) > 4: o[2:-2] = o[2:-2]*.5+(o[1:-3]+o[3:-1])*.25
+    o[0], o[-1] = node_now(p[0]), node_now(p[-1]); return o, float(np.clip((np.percentile(hw, 25) if hw else .8)-.4, .1, .7))
+WC = lambda z: (project.mx(z, 1)+project.mx(z, 2))/2
+def node_next(p):
+    x, z = p
+    if np.hypot(x+300.8, z+143.4) < 1.5 or -302.5 < x < -299 and -143 < z < -137: return np.array([-302.2, -140.3])
+    if np.hypot(x+285.1, z+144.2) < 1.5: return np.array([-285.0, -140.3])
+    if -137 <= z < 321 and project.mx(z, 1)-2.5 < x < project.mx(z, 4)+1.2: return np.array([WC(z), z])
+    if -266 < x < -50 and project.rz(x, 3)-1 < z < project.rz(x, 4)+2.5: return np.array([x, project.rz(x, 4)-.4])
+    return np.array(p, float)
+for f in Fo:
+    c = np.array(f[3]).reshape(-1, 3)[:, [0, 2]]
+    if f[2]: p = c.copy(); p[0], p[-1] = node_now(c[0]), node_now(c[-1]); hw = .7
+    else: p, hw = course(c)
+    ends_ = [node_next(p[0]), node_next(p[-1])]; e_w = f[2] and np.ptp(p[:, 0]) > 8
+    q = np.linspace(*ends_, max(2, len(p))) if e_w and any(np.hypot(*(a-b)) > .05 for a, b in zip(ends_, (p[0], p[-1]))) else p.copy() if e_w else np.array([node_next(a) for a in p]); y = lambda a: ybr(a, 0)+(0. if f[2] else .06)
+    f[3] = r2(np.c_[p[:,0], y(p), p[:,1]].ravel()); f.append(round(hw, 2)); moved = np.abs(q-p).max() > .05; trail = -266 < q[:, 0].mean() < -50 and moved
+    f += [r2(np.c_[q[:,0], y(q), q[:,1]].ravel()) if moved else 0, (.25 if trail else .55) if moved else round(hw, 2)]
 OUT['walk'] = Fo; OUT['nwalk'] = len(fn); print('walk edges', len(Fo), 'crossings', len(zeb), {str((t.get('crossing'), t.get('crossing:markings'))) for _, t in zeb})
 # ---------------------------------------------------------------- rail
 def rail(name, tun=None):
@@ -202,10 +233,19 @@ def bike(k, x, z, ang, s=1.0, col=0, lift=.055):         # simple bicycle paveme
         a = np.linspace(0, 2*np.pi, 11); 
         for i in range(10): quad(k, f((cx+.27*np.cos(a[i]), .27*np.sin(a[i]))), f((cx+.27*np.cos(a[i+1]), .27*np.sin(a[i+1]))), .07*s, col, lift)
     for a, b in (((-.42, 0), (-.12, -.42)), ((-.12, -.42), (.28, -.42)), ((.42, 0), (.24, -.58)), ((-.42, 0), (0, 0)), ((0, 0), (.28, -.42)), ((0, 0), (-.16, -.52)), ((.24, -.58), (.4, -.6))): quad(k, f(a), f(b), .07*s, col, lift)
+def walker(k, x, z, ang, s=1.0, col=0, lift=.055):       # walking figure, drawn like the bicycle with 'up' towards -y
+    R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]]); f = lambda q: np.array([x, z])+R@(np.array(q)*s)
+    quad(k, f((.04, -1.02)), f((.04, -.80)), .22*s, col, lift)
+    for a, b, w in (((.02, -.74), (-.03, -.30), .20), ((-.03, -.32), (.20, -.02), .11), ((.20, -.02), (.24, .36), .10), ((-.03, -.32), (-.12, .04), .11), ((-.12, .04), (-.34, .32), .10), ((.02, -.70), (.26, -.50), .08), ((.26, -.50), (.40, -.36), .07), ((.0, -.70), (-.22, -.52), .08), ((-.22, -.52), (-.30, -.30), .07)): quad(k, f(a), f(b), w*s, col, lift)
+UP = lambda dx, dz: np.arctan2(dx, -dz)                  # symbols stand upright for the person travelling along (dx, dz), as on the City drawing
+def lane(k, x, z, dx, dz, foot, s=.85):                  # in travel order: (person,) bicycle, arrow
+    a = UP(dx, dz)
+    if foot: walker(k, x-dx*2.1, z-dz*2.1, a, s*1.05)
+    bike(k, x, z, a, s); arrow(k, x+dx*1.9, z+dz*1.9, dx, dz)
 def arrow(k, x, z, dx, dz, s=1, lift=.055):
     d = np.array([dx, dz], float); n = np.array([-dz, dx]); c = np.array([x, z]); quad(k, c-d*.6*s, c+d*.2*s, .12*s, 0, lift); MK[k].append((np.array([c+d*.75*s, c+d*.2*s+n*.26*s, c+d*.2*s-n*.26*s, c+d*.2*s-n*.26*s]), 0, lift))
 for z in (300, 270, 205, 180, 140, 110, 90, 30, 5, -45, -80, -115):
-    x = float(trk(z)); bike('next', x-.62, z, np.pi/2); arrow('next', x-.62, z+1.9, 0, 1); bike('next', x+.62, z, -np.pi/2); arrow('next', x+.62, z-1.9, 0, -1)
+    x = float(trk(z)); lane('next', x-.62, z, 0, 1, 0, .78); lane('next', x+.62, z, 0, -1, 0, .78)
 path('next', mz(5, -112, 262), .12, 1)
 path('next', mz(lambda z: project.mx(z, 5), 266, 316), .1, 1, None, .45); path('next', mz(lambda z: project.mx(z, 5), 266, 316), .1, 1, None, -.45)
 for z in np.arange(268, 316, 4.): x = float(project.mx(z, 5)); quad('next', (x-.42, z), (x+.42, z+.9), .18, 1)
@@ -216,16 +256,17 @@ for x0, a, b in ((-284.2, 1, 1),):
 # Roselawn / Elm Ridge
 tc = lambda x: (project.rz(x, 3)+project.BUF+project.rz(x, 4))/2
 path('next', rx(tc, -268, -48), .1, 1, (1, 2), 0, .055); path('next', rx(lambda x: project.rz(x, 2), -266, -48), .12, 1)
-for x in (-262, -244, -205, -175, -140, -118, -98, -66): z = float(tc(x)); bike('next', x, z-.7, 0, 1); arrow('next', x+1.9, z-.7, 1, 0); bike('next', x, z+.7, np.pi, 1); arrow('next', x-1.9, z+.7, -1, 0)
+for x in (-262, -244, -205, -175, -140, -118, -98, -66): z = float(tc(x)); lane('next', x, z+.85, 1, 0, x > -255); lane('next', x, z-.85, -1, 0, x > -255)      # keep right: eastbound on the south side
 bz = lambda x: np.interp(x, [-40, 44], [-158.7, -164.45]); sc = lambda x: np.interp(x, [-40, 44], [-155.4, -161.0])
 path('next', rx(lambda x: bz(x)-.5, -40, 44), .12, 0); path('next', rx(lambda x: bz(x)+.5, -40, 44), .12, 0)
 for x in np.arange(-38, 43, 6.): quad('next', (x-.5, float(bz(x)+.45)), (x+.5, float(bz(x)-.45)), .3, 0)
 path('next', rx(lambda x: (bz(x)+.5+sc(x))/2, -40, 44), .1, 1, (1, 2)); path('next', rx(lambda x: np.interp(x, [-40, 44], [-162.5, -168.3]), -40, 44), .12, 1)
-for x in (-33, 36): z = float((bz(x)+.5+sc(x))/2); bike('next', x, z-.7, -.06); bike('next', x, z+.7, np.pi-.06)
+for x in (-33, 36): z = float((bz(x)+.5+sc(x))/2); lane('next', x, z+.72, .998, -.066, 1, .78); lane('next', x, z-.72, -.998, .066, 1, .78)
 zebra('next', LineString([(-43.6, -166.5), (-43.6, -157.5)]), 4)
 OUT['bollards'] = r2([[x, float(bz(x)), 0] for x in np.arange(-37, 43, 4.)])
 # crossrides at Marlee / Roselawn, green conflict paint
-quad('next', (-298.5, -143.2), (-283.6, -143.2), 2.6, 2); quad('next', (-299.6, -142.5), (-299.6, -137), 2.4, 2)
+path('next', [(-298.5, -143.2), (-283.6, -143.2)], 2.6, 2, (1, 0)); path('next', [(-299.6, -142.5), (-299.6, -137)], 2.4, 2, (1, 0))
+lane('next', -296.2, -142.6, 1, 0, 0, .7); lane('next', -286.4, -143.8, -1, 0, 0, .7)
 for x in np.arange(-298, -284, .8): quad('next', (x, -141.8), (x+.4, -141.8), .35, 0, .02); quad('next', (x, -144.6), (x+.4, -144.6), .35, 0, .02)
 for a, b in (((-298.6, -140.2), (-284.6, -140.2)), ((-285, -162.2), (-300, -161.4)), ((-303.0, -157.8), (-302.2, -147.2)), ((-282.0, -159.6), (-281.4, -147.6))): zebra('next', LineString([a, b]), 2.8, box(-400, -400, 0, 0))
 # Eglinton crossing for the track

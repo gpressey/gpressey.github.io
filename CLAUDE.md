@@ -33,10 +33,19 @@ Trees (`planting()`): any within the new street are `gone` when built; ones on b
 - Never resize the canvas to change sharpness: that blanks a frame (this was the flashing). `S.res` scales the internal picture instead.
 
 ## Data
-`model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `cover_fix`, `squeeze` (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
+`model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `tree_fix`, `building_fix`, `cover_fix`, `squeeze` (run the last four on a copy, then move it into `model/data`) (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
 Sources: City of Toronto GIS and preliminary drawings T952L100-01/-02, OpenStreetMap, NRCan 1 m lidar. The City's 2025 aerial photo was only used to MEASURE colours and paving; its licence is unclear, so never publish it.
 
-Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, signals. Guessed: most wall materials (153 of 2,647 are tagged), windows, porches, tunnel depths and interiors, new tree spots, traffic and bike numbers. Some sites under construction in 2025 may be out of date.
+Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, signals. Guessed: most wall materials (about 150 of 2,695 are tagged), windows, porches, tunnel depths and interiors, new tree spots, traffic and bike numbers. Some sites under construction in 2025 may be out of date.
+
+Known gaps in the sources, already corrected: overhead wires in the lidar looked like trees (`tree_fix`, 88 removed); the City outlines miss newer buildings such as the townhouses at Eglinton and Fairleigh (`building_fix`); OSM sidewalk lines are off by up to 2 m (`net` centres them). The owner knows the street: their photos beat every dataset, so put such corrections in these scripts.
+
+## Behaviour
+- Walkers have two courses (`net.walk` items: a, b, crossing, today, half width, as designed or 0, half width). They start across a signal only with enough green left, elsewhere they wait for a gap.
+- Bikes and the opening ride stop at signals (`stopAt`); the ride also 'presses the button' (`press`) so it never waits long. Cars stop behind crosswalks (`L.hb`).
+- Pavement symbols follow the City drawing: upright for the traveller, keep right; on the shared path the order is person, bike, arrow (`lane()` in `net.py`).
+- Porches and stairs measure the free space first (`street()` in `buildings.js`) and turn along the wall if short of room.
+- Explore opens on `VIEWS.above`: 75 m over Eglinton looking up Marlee.
 
 ## Testing
 - `node tools/test/shot.mjs OUT "name|js|seconds" ...` takes GPU screenshots in WSL (env `PLAYWRIGHT`= path to playwright-core, `W H Q TOUCH EXPLORE=0`). About 20 s of start-up there is WSL shader compiling, not the page.

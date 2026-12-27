@@ -28,7 +28,7 @@ def rstrip(a, b, x0=-279, x1=-44):
 SIDE = {'Livingstone': (240.7, 247.0), 'Belgravia': (152.5, 158.5), 'Whitmore': (67.2, 73.5), 'Hopewell': (-22.0, -14.8)}
 PLAT = [(214.5, 230.5), (40.0, 56.0)]                      # 16 m TTC platforms, southbound
 BUF = 0.35
-def build(road, greenway):
+def build(road, greenway, median):
     """road: existing road polygon. greenway: centre line of the Allen Greenway path. Returns polygons for the 'built' version."""
     out = {}
     marlee = mstrip(lambda z: mx(z, 4)-16, 4)              # everything from the new curb to 16 m west is no longer road...
@@ -41,7 +41,7 @@ def build(road, greenway):
     rs = rstrip(3, lambda x: rz(x, 4)+6)                   # Roselawn south side
     lyon = unary_union([Polygon([(-238,-162),(-229.8,-166),(-229.8,-183),(-234,-188),(-240,-188)]), Polygon([(-213.5,-162.6),(-221.4,-166),(-221.4,-176),(-218,-181),(-212,-181)])])
     take = unary_union([marlee.difference(mouths), rs])
-    out['road'] = road.difference(take).difference(lyon.intersection(road))
+    out['road'] = unary_union([road.difference(take).difference(lyon.intersection(road)), median.intersection(box(-300, -216, -285, -120)).buffer(.06)])   # the drawing says 'remove concrete median' on both sides of Roselawn
     out['mouths'] = mouths
     trk = mstrip(2, 3, -137, 319)
     out['crossride'] = unary_union([trk.intersection(box(-400, a, 0, b)) for a, b in SIDE.values()])
@@ -59,6 +59,6 @@ def build(road, greenway):
             e = float(mx(z, 1)); beds.append(Polygon([(e-1.2, z+s*.5), (e-12, z+s*.5), (e-15.5, z+s*1.7), (e-15.5, z+s*2.1), (e-2.2, z+s*2.1)]))
     beds.append(mstrip(lambda z: mx(z, 2)-2.9, lambda z: mx(z, 2)-1.3, 8, 36)) # 'planting opportunity' beside 100 Marlee
     out['beds'] = unary_union([b.buffer(0) for b in beds])
-    zone = unary_union([mstrip(lambda z: mx(z, 4)-21, lambda z: mx(z, 6)+3), rstrip(lambda x: rz(x, 1)-28, lambda x: rz(x, 4)+7), out['greenway'].buffer(3), box(-300, -175, -266, -136)])
+    zone = unary_union([mstrip(lambda z: mx(z, 4)-21, lambda z: mx(z, 6)+3), rstrip(lambda x: rz(x, 1)-28, lambda x: rz(x, 4)+7), out['greenway'].buffer(3), box(-300, -175, -266, -136), box(-306, -217, -280, -150)])
     out['zone'] = zone
     return out
