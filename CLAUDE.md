@@ -80,5 +80,7 @@ Known gaps in the sources, already corrected: overhead wires in the lidar looked
 ## Project status (as of December 2026, recheck)
 Council approved June 2024 (2024.IE14.4). May 2025 (2025.MM30.13) removed the Marlee and Elm Ridge bridge parts and paused the rest. Line 5 opened February 2026. No later decision was found.
 
+The 3D page went live on 27 December 2026. Use `https://ourmarlee.ca` without `www`: the certificate does not cover `www`, so browsers block it.
+
 ## Phone preview
 A private claude.ai artifact holds a copy for checking on a phone (site files minus the visitor counter). It is a preview, not the live site.
