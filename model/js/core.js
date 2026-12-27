@@ -8,7 +8,7 @@ export function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = 
 export const U = {
   uTime: { value: 0 }, uSnow: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, uDay: { value: 172 }, uLitter: { value: 0 }, uGrass: { value: new THREE.Color(0x5f8a3a) },
   uSky: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uHour: { value: 12 },
-  uMap: { value: null }, uCover: { value: null }, uPal: { value: null }, uSplit: { value: 1e6 }, uFogO: { value: 0 }, uZ: { value: 1 }, uHi: { value: 0 }, uVis: { value: null }, uCls: { value: null }, uRoof: { value: null }, uBounce: { value: new THREE.Color() }, uFog: { value: 1 / 5200 }, uXmas: { value: 0 },
+  uMap: { value: null }, uCover: { value: null }, uPal: { value: null }, uSplit: { value: 1e6 }, uFogO: { value: 0 }, uZ: { value: 1 }, uHi: { value: 0 }, uVis: { value: null }, uCls: { value: null }, uRoof: { value: null }, uBounce: { value: new THREE.Color() }, uFog: { value: 1 / 5200 }, uFow: { value: 0 }, uFowR: { value: 1 }, uBr: { value: new THREE.Vector4() }, uXmas: { value: 0 },
 };
 export const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 5000);   // keeps z < constant
 export const CUT_Z = 325.5;
@@ -36,7 +36,7 @@ float h21(vec2 p){uvec2 q=uvec2(ivec2(floor(p*64.+.5)));q*=uvec2(1597334673u,381
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.3+vn(p*4.1+3.)*.2;}`;
 export const COMMON = `
-uniform float uTime,uSnow,uWet,uNight,uDay,uLitter,uHour,uSplit,uFogO,uZ,uHi,uFog,uXmas;uniform vec3 uGrass,uSky,uHaze,uSunCol,uSunDir;uniform vec3 uBounce;uniform sampler2D uMap,uVis,uCls,uRoof;
+uniform float uTime,uSnow,uWet,uNight,uDay,uLitter,uHour,uSplit,uFogO,uZ,uHi,uFog,uXmas,uFow,uFowR;uniform vec4 uBr;uniform vec3 uGrass,uSky,uHaze,uSunCol,uSunDir;uniform vec3 uBounce;uniform sampler2D uMap,uVis,uCls,uRoof;
 varying vec3 vW;varying vec3 vWN;
 ${NOISE}
 vec2 mapUV(vec2 p){return vec2((p.x+${HX}.)/${2 * HX}.,(p.y+${HZ}.)/${2 * HZ}.);}`;
@@ -68,7 +68,10 @@ ${x.frag || ''}
 ${lamp ? `{vec4 lm=texture2D(uMap,mapUV(vW.xz));float lh=vW.y-texture2D(uVis,mapUV(vW.xz+vWN.xz*2.2)).g;vec3 L=vec3(1.,.74,.45)*lm.r*uNight*smoothstep(10.,4.5,lh)*(vWN.y>.5?smoothstep(6.,2.5,lh):1.);outgoingLight+=diffuseColor.rgb*L*(${x.lampH || '1.'})*1.25;}` : ''}
 outgoingLight+=glow;
 #include <opaque_fragment>
-{float d=max(length(vW-cameraPosition)-uFogO,0.);float f=1.-exp(-pow(d*uFog,1.35));gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,max(f*.9,.86*smoothstep(-10.,430.,max(abs(vW.x)-588.,abs(vW.z)-612.))));}`);
+{float d=max(length(vW-cameraPosition)-uFogO,0.);float f=1.-exp(-pow(d*uFog,1.35));gl_FragColor.rgb=mix(gl_FragColor.rgb,uHaze,max(f*.9,.86*smoothstep(-10.,430.,max(abs(vW.x)-588.,abs(vW.z)-612.))));}
+// wide views: everything away from the project sinks into slow drifting mist, so the eye goes to Marlee, Roselawn and Elm Ridge
+if(uFow>.004){vec2 p=vW.xz;float q=texture2D(uMap,mapUV(p)).b*255.;float n=vn(p*.017+vec2(uTime*.018,uTime*.010)),f=smoothstep(34.*uFowR,150.*uFowR,q+(n-.5)*70.*uFowR);
+vec3 g=vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)));g=mix(gl_FragColor.rgb,g,f*.75);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(g,uHaze*(.94+.12*n),f*(.66+.2*smoothstep(110.,240.,q))),uFow);}`);
     // light from the sky is blocked by whatever stands around a point; sunlit ground throws some warm light back up
     s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
 ${underground || x.basic || lamp === 0 && snow === 0 ? '' : `{vec4 vs_=texture2D(uVis,mapUV(vW.xz+vWN.xz*2.2));float hh=clamp((vW.y-vs_.g)/vs_.b,0.,1.);float sv=mix(vs_.r,1.,hh*hh*(3.-2.*hh));sv=mix(.20,1.,sv);reflectedLight.indirectDiffuse*=sv;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uBounce*(.55-.45*vWN.y)*(.35+.65*vs_.r)*exp(-max(vW.y-vs_.g,0.)*.09);}`}`);

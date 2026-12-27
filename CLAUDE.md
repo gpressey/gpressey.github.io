@@ -4,7 +4,7 @@ Static site served by GitHub Pages at ourmarlee.ca from `main`. **Pushing `main`
 
 ## Owner's preferences
 - Accuracy first; say plainly what is guessed. The "How the model was made" section on the page must stay true when the model changes.
-- Rich, crafted, slightly painterly look. Tell the story **gently**: one fixed isometric angle, long lens, everything tied to scroll. No camera flights in the story.
+- Rich, crafted, slightly painterly look. Tell the story **gently** and keep it **direct**: open on the first-person ride with a today / as designed switch, then the before/after, then today, the gap, winter, and the route. After the opening it is one fixed isometric angle, long lens, tied to scroll. No camera flights: where the view changes place it dissolves (`dissolve()`). Leave out anything that does not argue for the project (the subway cutaway was cut from the story for that; it is still in Explore).
 - Never put house numbers, people's names, plates or e-mails of private people in the model. Street and business names are fine.
 - Do not push, publish or contact anyone without being asked. Check every claim on the page against a City source: an early draft wrongly said no hydro poles would move (the City drawing says "explore relocation options").
 
@@ -16,9 +16,14 @@ Metres. x = map east, z = map south, y = elevation - 165. Origin MTM10 (EPSG:295
 - `ground.js` `buildings.js` `trees.js` `props.js` `station.js` `traffic.js` `sky.js`.
 - `bake.js` maps drawn at load: surface class, roof height, sky visibility. `post.js` HDR, two-scale AO, bloom, shafts, AgX colour, grain.
 - `beyond.js` invented surroundings, grass blades, downtown skyline at its true bearing. NOT survey data; kept in haze on purpose.
+- `bike.js` handlebars seen by the rider, dashed gap line.
 - `app.js` story (`STOPS`, `storyPose`), explore mode, views, curtain. `window.marlee` is the console/test handle.
 
 Today vs built: `S.builtT` 0..1 is the screen position of the curtain (`U.uSplit`, pixels). Ground groups `now`/`next`, trees `gone`/`born` and `sweep: -1/1` materials discard on either side of it.
+
+Mist (`uFow`, `uFowR`): wide views fade everything away from the route. Distance to the route is baked by `corridor()` into the blue channel of the lamp map.
+Ride (`riderStep`): follows today's lane and the new track at once and blends by `S.builtT`, so the switch only moves the rider sideways. `traffic.me` keeps cars and bikes off the camera.
+Trees (`planting()`): any within the new street are `gone` when built; ones on bridges, rails or inside buildings are lidar errors and dropped.
 
 ## Data
 `model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `cover_fix` (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
@@ -32,6 +37,10 @@ Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, sig
 - Always LOOK at the pictures.
 
 ## Lessons
+- See-through two-sided materials are drawn twice with flipped normals: set `forceSinglePass`.
+- Traffic must start on whichever street `S.built` says; the page now opens built.
+- Roselawn/Elm Ridge is ground class 4 (trail), not 3 (track): check both when changing the track. The City section shows it as dark asphalt.
+- Load time in Edge swings from 5 to 12 s with the state of the laptop; compare against the previous commit in the same minute.
 - Precompile after rendering one clipped mesh, or three.js builds every shader twice.
 - Shader hashes must use integers: `fract(sin())` style hashes gave seams on this GPU.
 - `poly()` keeps its distance table in `cum`; lanes keep road class in `c`. Sharing one name once made every moving car invisible with no error.
@@ -41,3 +50,6 @@ Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, sig
 
 ## Project status (as of December 2026, recheck)
 Council approved June 2024 (2024.IE14.4). May 2025 (2025.MM30.13) removed the Marlee and Elm Ridge bridge parts and paused the rest. Line 5 opened February 2026. No later decision was found.
+
+## Phone preview
+A private claude.ai artifact holds a copy for checking on a phone (site files minus the visitor counter). It is a preview, not the live site.

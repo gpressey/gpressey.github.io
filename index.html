@@ -12,10 +12,10 @@
 <script type="importmap">{"imports":{"three":"./model/vendor/three.module.min.js"}}</script>
 <script data-goatcounter="https://ourmarlee.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body>
+<body class="built">
 <a class="skip" href="#campaign">Skip the 3D model</a>
 <div id="stage"><img id="poster" src="model/poster.jpg" alt="" width="1600" height="900"><canvas id="scene" aria-label="3D model of Marlee Avenue and its surroundings"></canvas><div id="labels" aria-hidden="true"></div></div>
-<div id="split" hidden role="slider" tabindex="0" aria-label="Drag to compare today with the built project" aria-valuemin="0" aria-valuemax="100"><b>Today</b><i></i><b>Built</b></div>
+<div id="split" hidden role="slider" tabindex="0" aria-label="Drag to compare today with the built project" aria-valuemin="0" aria-valuemax="100"><b>Today</b><i></i><b>As designed</b></div>
 <div id="load" role="status"><p id="loadmsg">Building the neighbourhood…</p><div id="bar"><i></i></div><button id="start" class="btn green" hidden>Load the 3D model (8 MB)</button></div>
 
 <main id="story">
@@ -24,38 +24,35 @@
       <h1>Marlee 4 Kids</h1>
       <p class="tag">We ❤ Safe Streets</p>
       <p class="lead">The City drew up a plan to make <strong>Marlee Avenue</strong> safer for everyone. Let's make it happen.</p>
-      <p>Join your neighbours in calling for protected bike lanes and wider sidewalks for kids, seniors, and everyone in between.</p>
+      <div class="ridenow"><div class="seg wide" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="false">Marlee today</button><button data-built="1" aria-pressed="true">As designed</button></div>
+        <p class="small if-built">You're riding the bike track the City designed.</p><p class="small if-today">The same ride today: out in the lane with the cars.</p></div>
+      <p class="extra">Join your neighbours in calling for protected bike lanes and wider sidewalks for kids, seniors, and everyone in between.</p>
       <p class="row"><a class="btn green" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join the Campaign →</a><button class="btn plain" data-do="explore">Explore the model</button></p>
-      <p class="small">Joining takes 30 seconds. No spam, ever. Or scroll to take the tour.</p>
+      <p class="small">Joining takes 30 seconds. No spam, ever. Scroll to see the plan.</p>
     </div>
   </section>
+  <section class="step long" id="s-build" data-act="build"><div class="card">
+    <h2>What the City designed</h2>
+    <ul><li>A raised two-way bike track on the west side, from Eglinton to Roselawn</li><li>A wider, accessible sidewalk beside it</li><li>Shorter crossings at Livingstone, Belgravia, Whitmore and Hopewell</li><li>A safe link over the Allen to the Kay Gardner Beltline</li><li>No through lanes for cars removed</li></ul>
+    <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button></p>
+    <p class="small">Keep scrolling to draw it across the street, or drag the line yourself.</p></div></section>
   <section class="step" data-act="today"><div class="card">
     <h2>This is Marlee today</h2>
     <p>About <strong>13,000 vehicles a day</strong> on one lane each way. The posted limit is 40 km/h. The City measured 15% of drivers going faster than <strong>52.8 km/h</strong>.</p>
     <p>The sidewalks are narrow, and south of Roselawn there is nowhere to ride a bike except in traffic.</p>
     <p class="src">Source: <a href="https://www.toronto.ca/legdocs/mmis/2024/ie/bgrd/backgroundfile-245712.pdf">City staff report, May 2024</a></p></div></section>
-  <section class="step long" data-act="seasons"><div class="card">
-    <h2>People live here all year</h2>
-    <p>Kids walk to school in January. Seniors walk to the bus in November. A street has to work on every one of those days.</p>
-    <p class="row"><button class="chip" data-set="20,8.3">January morning</button><button class="chip" data-set="136,13">May</button><button class="chip" data-set="196,20.4">July evening</button><button class="chip" data-set="289,15.5">October</button><button class="chip" data-set="352,17.6">December lights</button></p></div></section>
   <section class="step" data-act="gap"><div class="card">
     <h2>A 475-metre gap</h2>
     <p>The York Beltline Trail stops at Marlee. The Kay Gardner Beltline picks up on the far side of the Allen. In between, everyone on a bike is out on the road with the cars.</p>
     <p>In ten years the project area saw <strong>343 collisions</strong>, one of which killed a person walking at Marlee and Eglinton.</p>
     <p class="src">Source: <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/torontos-cycling-infrastructure/beltline-trail-gap-project/">City of Toronto project page</a></p></div></section>
-  <section class="step" data-act="under"><div class="card">
-    <h2>Two subway lines meet at our corner</h2>
-    <p>Line 5 opened under Eglinton in February 2026 and crosses beneath Line 1 at Cedarvale station. More neighbours will be walking and biking here every year.</p>
-    <p>Getting to the train should be the easy part.</p></div></section>
-  <section class="step long" id="s-build" data-act="build"><div class="card">
-    <h2>What the City designed</h2>
-    <ul><li>A raised two-way bike track on the west side, from Eglinton to Roselawn</li><li>A wider, accessible sidewalk beside it</li><li>Shorter crossings at Livingstone, Belgravia, Whitmore and Hopewell</li><li>A safe link over the Allen to the Kay Gardner Beltline</li><li>No through lanes for cars removed</li></ul>
-    <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">Built</button></p>
-    <p class="small">Keep scrolling to draw it across the street, or drag the line yourself.</p></div></section>
+  <section class="step" data-act="seasons"><div class="card">
+    <h2>People live here all year</h2>
+    <p>Kids walk home from school in January. Seniors walk to the bus in the snow. A street has to work on those days too.</p></div></section>
   <section class="step" data-act="ride"><div class="card">
     <h2>All the way to the Beltline</h2>
-    <p>Follow the new track up Marlee. Or get on the bike yourself, try it both ways, and picture your kid beside you.</p>
-    <p class="row seg"><button data-ride="0">Ride it today</button><button data-ride="1">Ride it built</button></p></div></section>
+    <p>Follow the new track up Marlee. Now picture your kid riding beside you.</p>
+    <p class="row seg"><button data-ride="0">Ride it today</button><button data-ride="1">Ride it as designed</button></p></div></section>
 </main>
 
 <div id="campaign">
@@ -81,15 +78,15 @@ Thank you,
     <img src="child-bike_no-bg.PNG" alt="Child's drawing of a kid riding a bike" loading="lazy"></section>
   <section class="about"><details><summary>How the model was made, and what is estimated</summary>
     <p><strong>Measured.</strong> Ground heights come from one-metre lidar. Building outlines, curbs, sidewalks and poles come from City of Toronto mapping. Roof shapes and tree heights were fitted to the lidar, and roof colours to the City's 2025 aerial photo. Tree species come from City street-tree records where they exist. Bus stops, signals, trails, platforms and shop names come from the City, the TTC and OpenStreetMap.</p>
-    <p><strong>The project.</strong> Curbs, track, sidewalk, bus platforms and crossings were traced from the City's preliminary design drawings (T952L100-01 and -02, 2025). The design was never final. New trees and planting are shown where the drawings leave room, not at confirmed spots.</p>
-    <p><strong>Estimated.</strong> Most wall materials, windows, doors and porches are typical of the area, not surveyed house by house. Tunnel depths and station interiors are approximate. Traffic, people, bikes and weather are a simulation of a typical day. Everything past the hazy edge is invented filler. The bright green on the bike track in the tour is a highlight; the design has green paint only at crossings. The model shows more people biking once the track is built. That is an illustration, not a forecast.</p>
+    <p><strong>The project.</strong> Curbs, track, sidewalk, bus platforms and crossings were traced from the City's preliminary design drawings (T952L100-01 and -02, 2025). The design was never final. New trees and planting are shown where the drawings leave room, not at confirmed spots. Trees standing where the new track or sidewalk would go are taken out of the designed view; the City has not said which would stay.</p>
+    <p><strong>Estimated.</strong> Most wall materials, windows, doors and porches are typical of the area, not surveyed house by house. Tunnel depths and station interiors are approximate. Traffic, people, bikes and weather are a simulation of a typical day. Everything past the hazy edge is invented filler. The mist in wide views is there to point out the project, not to show weather. The bright green on the bike track in the tour is a highlight; the design has green paint only at crossings. The model shows more people biking once the track is built. That is an illustration, not a forecast.</p>
     <p>Contains information licensed under the Open Government Licences of the City of Toronto and Canada. Map data © OpenStreetMap contributors. Built with three.js.</p></details></section>
   <footer><p>A community campaign by Marlee Village residents · <a href="https://www.ourmarlee.ca">ourmarlee.ca</a></p></footer>
 </div>
 
 <div id="hud" aria-label="Model controls">
   <div class="top"><button class="btn plain sm" data-do="story">← Back to the page</button>
-    <div class="seg big" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">With the Beltline Gap Connection</button><button data-do="compare" title="Split the view and drag">Compare</button></div>
+    <div class="seg big" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button><button data-do="compare" title="Split the view and drag">Compare</button></div>
     <a class="btn green sm" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join →</a></div>
   <nav class="places" aria-label="Places"><details open><summary>Places</summary><div>
     <button data-view="overview">The whole neighbourhood</button><button data-view="marlee">Marlee at Eglinton</button><button data-view="livingstone">Livingstone bus stop</button><button data-view="gap">The Beltline gap</button><button data-view="roselawn">Roselawn and Marlee</button><button data-view="bridge">Elm Ridge bridge</button><button data-view="greenway">Allen Greenway</button><button data-view="station">Cedarvale station</button><button data-view="cut">Under Eglinton (cutaway)</button><button data-view="homes">Belgravia Avenue</button><button data-view="side">East of the Allen</button>

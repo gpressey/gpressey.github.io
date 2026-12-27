@@ -76,5 +76,5 @@ export async function loadTrees(scene, app) {
     for (const t of T) { if (hidden(t)) continue; if (t.h > 4 && Math.hypot(t.x - cam.position.x, t.z - cam.position.z) < t.r * 1.15 + 1.5 && cam.position.y > t.y + t.h * .2 && cam.position.y < t.y + t.h * 1.1) continue; sp.center.set(t.x, t.y + t.h / 2, t.z); sp.radius = t.h * .7 + t.r; if (!fr.intersectsSphere(sp)) continue; const q = (t.x - cam.position.x) ** 2 + (t.z - cam.position.z) ** 2 + (t.y - cam.position.y) ** 2; const o = q < D && near[t.k].count < 700 ? near[t.k] : q < DF ? far[t.k] : mini[t.k]; set(o, t); } near.forEach(done); far.forEach(done); mini.forEach(done);
   }
   function shadow(cx, cz, R) { sh.forEach(o => o.count = 0); for (const t of T) if (!shHid(t) && Math.abs(t.x - cx) < R + 40 && Math.abs(t.z - cz) < R + 40) set(sh[t.k], t); sh.forEach(o => { o.userData.n = o.count; done(o); }); }
-  return { T, update, shadow, mini: [lump(13, 6, 1), lump(14, 5, 1), conifer(15, 4, 4)], mat: M };
+  return { get T() { return T; }, set T(v) { T.length = 0; T.push(...v); }, update, shadow, mini: [lump(13, 6, 1), lump(14, 5, 1), conifer(15, 4, 4)], mat: M };
 }
