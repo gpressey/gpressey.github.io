@@ -58,6 +58,7 @@ Known gaps in the sources, already corrected: overhead wires in the lidar looked
 - Always LOOK at the pictures.
 
 ## Lessons
+- The model sleeps under the text at the end (`paused`). `frame()` itself must check for waking up: a check inside `app.step` never runs while asleep. Always test scrolling down AND back up, and leaving Explore.
 - OSM splits Marlee into two one-way strands by Roselawn; `strand()` in `net.py` keeps them in their own lanes, or cars drive on the centre line.
 - Road pieces of 2 to 3 m hide queues: cars must look past them (`carStep`), or they pile up.
 - `shot.mjs` splits its arguments on `|`, so no `||` in the code given to it, and it serves the copy of the site it sits in.

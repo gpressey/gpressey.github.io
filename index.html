@@ -47,8 +47,8 @@ if (!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(nav
     <p>Up Marlee, along Roselawn, over the Allen. Picture your kid riding beside you.</p>
     <p class="row"><button class="btn green" data-ride="1">Ride the new track</button><button class="btn glass" data-ride="0">Ride it today</button></p></div></section>
   <div class="dock"><p class="hint"><span class="h-hero if-built">This is the plan. Tap to see the street today.</span><span class="h-hero if-today">This is today, in with the cars. Tap to see the plan.</span><span class="h-line">Tap to see the difference, or drag the line.</span></p>
-    <div class="seg wide" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="false">Today</button><button data-built="1" aria-pressed="true">As designed</button></div>
-    <p class="cue" aria-hidden="true">Scroll for the story ↓</p></div>
+    <div class="seg wide" role="group" aria-label="Version of the street"><button data-built="0" aria-pressed="false">Today</button><button data-built="1" aria-pressed="true">As designed</button></div></div>
+  <button class="cue">Scroll for the story<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12.5l7 7 7-7"/></svg></button>
 </main>
 
 <div id="campaign">
@@ -70,7 +70,8 @@ Thank you,
     <a class="btn blue" href="mailto:councillor_colle8@toronto.ca,mayor_chow@toronto.ca?subject=Please%20move%20forward%20with%20safe%20streets%20on%20Marlee%20Avenue&body=Dear%20Councillor%20Colle%20and%20Mayor%20Chow%2C%0D%0A%0D%0AI%20live%20in%20Marlee%20Village.%20Please%20move%20ahead%20with%20the%20Beltline%20Gap%20Connection%2C%20including%20the%20Marlee%20Avenue%20section%2C%20and%20with%20EglintonTOday.%0D%0A%0D%0AKids%20biking%20to%20school%20and%20seniors%20walking%20to%20the%20bus%20need%20a%20safe%20street.%20The%20City%20has%20already%20drawn%20the%20plan.%20Please%20build%20it.%0D%0A%0D%0AThank%20you%2C%0D%0A%5BYour%20name%5D%0D%0A%5BYour%20address%2C%20optional%5D">Open in Email App ✉️</a></section>
   <section class="more"><h2>Want to do more?</h2><p>Join your neighbours in calling for protected bike lanes and wider sidewalks. Tell us if you'd like to volunteer or put up a lawn sign.</p>
     <p class="row mid"><a class="btn green" href="https://forms.microsoft.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAMAAIlDcDFUN0Y1QkY0QUI2VkgzWFRFSzRaRjFCUTMwQi4u">Join the Campaign →</a></p><p class="note">Takes 30 seconds. No spam, ever.</p>
-    <img src="child-bike_no-bg.PNG" alt="Child's drawing of a kid riding a bike" loading="lazy"></section>
+    <img src="child-bike_no-bg.PNG" alt="Child's drawing of a kid riding a bike" loading="lazy">
+    <p class="row mid back"><button class="btn plain again">↑ Back to the street</button><button class="btn plain" data-do="explore">Explore the model</button></p></section>
   <section class="about"><details><summary>How the model was made, and what is estimated</summary>
     <p><strong>Measured.</strong> Ground heights come from one-metre lidar. Building outlines, curbs, sidewalks and poles come from City of Toronto mapping; about 35 building outlines and some footpaths the City map lacks come from OpenStreetMap or the lidar. Roof shapes and tree heights were fitted to the lidar, and roof colours to the City's 2025 aerial photo. Tree species come from City street-tree records where they exist. Bus stops, signals, trails, platforms and shop names come from the City, the TTC and OpenStreetMap.</p>
     <p><strong>The project.</strong> Curbs, track, sidewalk, bus platforms and crossings were traced from the City's preliminary design drawings (T952L100-01 and -02, 2025). The design was never final. New trees and planting are shown where the drawings leave room, not at confirmed spots. The two concrete medians beside Roselawn are removed, as the drawing says. Trees standing where the new track or sidewalk would go are taken out of the designed view; the City has not said which would stay.</p>
@@ -102,6 +103,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mail
 { const st = [...document.querySelectorAll('.step')], camp = document.getElementById('campaign'), B = document.body; let was;
   const caps = () => { if (B.classList.contains('exploring')) return; const m = innerHeight * .5; let k = 0; st.forEach((e, i) => { if (e.getBoundingClientRect().top <= m) k = i; }); const act = camp.getBoundingClientRect().top < innerHeight * .8 ? 'end' : st[k].dataset.act; if (act === was) return; was = act; B.dataset.act = act; st.forEach(e => e.classList.toggle('on', e.dataset.act === act)); };
   addEventListener('scroll', caps, { passive: true }); addEventListener('resize', caps); caps();
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, to = y => scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
+  document.querySelector('.cue').addEventListener('click', () => { const r = st[1].getBoundingClientRect(); to(scrollY + r.top + r.height * .25 - innerHeight * .5); });
+  document.querySelector('.again').addEventListener('click', () => to(document.getElementById('s-build').getBoundingClientRect().top + scrollY + innerHeight * 1.2));
   document.querySelector('.mark').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0 }); });
   st.forEach(e => e.addEventListener('focusin', () => { if (!e.classList.contains('on')) scrollTo(0, scrollY + e.getBoundingClientRect().top + 10); })); }
 </script>
