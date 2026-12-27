@@ -4,7 +4,7 @@ Static site served by GitHub Pages at ourmarlee.ca from `main`. **Pushing `main`
 
 ## Owner's preferences
 - Accuracy first; say plainly what is guessed. The "How the model was made" section on the page must stay true when the model changes.
-- Rich, crafted, slightly painterly look. Tell the story **gently** and keep it **direct**: open on the first-person ride with a today / as designed switch, then the before/after, then today, the gap, winter, and the route. After the opening it is one fixed isometric angle, long lens, tied to scroll. No camera flights: where the view changes place it dissolves (`dissolve()`). Leave out anything that does not argue for the project (the subway cutaway was cut from the story for that; it is still in Explore).
+- Rich, crafted, slightly painterly look. Tell the story **gently** and keep it **direct**: open on the first-person ride with a today / as designed switch, then Marlee today, then what the City designed (before/after), then winter (before/after too), then the route. After the opening it is one fixed isometric angle, long lens, tied to scroll. No camera flights: where the view changes place it dissolves (`dissolve()`). Leave out anything that does not argue for the project (the subway cutaway was cut from the story for that; it is still in Explore).
 - Never put house numbers, people's names, plates or e-mails of private people in the model. Street and business names are fine.
 - Do not push, publish or contact anyone without being asked. Check every claim on the page against a City source: an early draft wrongly said no hydro poles would move (the City drawing says "explore relocation options").
 
@@ -16,7 +16,7 @@ Metres. x = map east, z = map south, y = elevation - 165. Origin MTM10 (EPSG:295
 - `ground.js` `buildings.js` `trees.js` `props.js` `station.js` `traffic.js` `sky.js`.
 - `bake.js` maps drawn at load: surface class, roof height, sky visibility. `post.js` HDR, two-scale AO, bloom, shafts, AgX colour, grain.
 - `beyond.js` invented surroundings, grass blades, downtown skyline at its true bearing. NOT survey data; kept in haze on purpose.
-- `bike.js` handlebars seen by the rider, dashed gap line.
+- `bike.js` handlebars seen by the rider.
 - `app.js` story (`STOPS`, `storyPose`), explore mode, views, curtain. `window.marlee` is the console/test handle.
 
 Today vs built: `S.builtT` 0..1 is the screen position of the curtain (`U.uSplit`, pixels). Ground groups `now`/`next`, trees `gone`/`born` and `sweep: -1/1` materials discard on either side of it.
@@ -25,8 +25,15 @@ Mist (`uFow`, `uFowR`): wide views fade everything away from the route. Distance
 Ride (`riderStep`): follows today's lane and the new track at once and blends by `S.builtT`, so the switch only moves the rider sideways. `traffic.me` keeps cars and bikes off the camera.
 Trees (`planting()`): any within the new street are `gone` when built; ones on bridges, rails or inside buildings are lidar errors and dropped.
 
+## Loading (keep it fast)
+- `model/still-*.webp` are the ride's first frame (wide/tall, built/today). The page shows them at once and the switch works on them; the live model fades in on the same view. Retake them if the opening view, light or date changes (freeze the rider at `START`, hide the cards, 1920x1080 and 600x1298).
+- `boot()` only compiles what the ride can see. `late` objects arrive afterwards, spaced out so the ride does not stutter; the underground waits for the cutaway.
+- Shaders are the main cost (about 50 ms each on first draw, more for big ones). Reuse materials: `mat()` shares a program when the code is the same. Smooth noise is a texture lookup (`uNz`); do not go back to computing it.
+- Compile with `renderer.setRenderTarget(post.main)` set, or every shader is built twice. `renderer.info.programs.length` should be about 42 at `first`, 55 at `all` (`marlee.boot`).
+- Never resize the canvas to change sharpness: that blanks a frame (this was the flashing). `S.res` scales the internal picture instead.
+
 ## Data
-`model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `cover_fix` (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
+`model/data/*.gz` comes from `tools/build` in this order: `download/*`, `rasters`, `drawings`, `ground`, `buildings`, `trees`, `net`, `pack`, `cover_fix`, `squeeze` (set `MARLEE_RAW` to the raw downloads; needs numpy shapely pyproj rasterio scipy opencv pymupdf mapbox_earcut). Raw downloads are not in the repo.
 Sources: City of Toronto GIS and preliminary drawings T952L100-01/-02, OpenStreetMap, NRCan 1 m lidar. The City's 2025 aerial photo was only used to MEASURE colours and paving; its licence is unclear, so never publish it.
 
 Measured: terrain, footprints, heights, kerbs, poles, tree positions, stops, signals. Guessed: most wall materials (153 of 2,647 are tagged), windows, porches, tunnel depths and interiors, new tree spots, traffic and bike numbers. Some sites under construction in 2025 may be out of date.

@@ -9,14 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light+Two&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="model/page.css">
+<script>
+// fetch everything the model needs at once, instead of discovering it file by file
+if (!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''))) && location.protocol !== 'file:') {
+  const add = (rel, href, as) => { const l = document.createElement('link'); l.rel = rel; l.href = 'model/' + href; if (as) { l.as = as; if (as === 'fetch') l.crossOrigin = 'anonymous'; } document.head.append(l); };
+  for (const f of ['ground.bin', 'buildings.bin', 'height.bin', 'buildings.json', 'net.json', 'trees.bin', 'ground.json', 'mark_base.bin', 'mark_now.bin', 'mark_next.bin']) add('preload', 'data/' + f + '.gz', 'fetch');
+  for (const f of ['vendor/three.core.min.js', 'vendor/three.module.min.js', 'vendor/OrbitControls.js', ...['core', 'app', 'ground', 'buildings', 'trees', 'props', 'station', 'traffic', 'sky', 'bake', 'beyond', 'bike', 'post'].map(n => 'js/' + n + '.js')]) add('modulepreload', f);
+}
+</script>
 <script type="importmap">{"imports":{"three":"./model/vendor/three.module.min.js"}}</script>
 <script data-goatcounter="https://ourmarlee.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body class="built">
 <a class="skip" href="#campaign">Skip the 3D model</a>
-<div id="stage"><img id="poster" src="model/poster.jpg" alt="" width="1600" height="900"><canvas id="scene" aria-label="3D model of Marlee Avenue and its surroundings"></canvas><div id="labels" aria-hidden="true"></div></div>
+<div id="stage"><picture><source media="(max-aspect-ratio: 4/5)" srcset="model/still-tall-built.webp"><img class="still" src="model/still-built.webp" alt="" fetchpriority="high"></picture><picture><source media="(max-aspect-ratio: 4/5)" srcset="model/still-tall-today.webp"><img class="still today" src="model/still-today.webp" alt="" fetchpriority="low"></picture><canvas id="scene" aria-label="3D model of Marlee Avenue and its surroundings"></canvas><div id="labels" aria-hidden="true"></div></div>
 <div id="split" hidden role="slider" tabindex="0" aria-label="Drag to compare today with the built project" aria-valuemin="0" aria-valuemax="100"><b>Today</b><i></i><b>As designed</b></div>
-<div id="load" role="status"><p id="loadmsg">Building the neighbourhood…</p><div id="bar"><i></i></div><button id="start" class="btn green" hidden>Load the 3D model (8 MB)</button></div>
+<div id="load" role="status"><p id="loadmsg">Getting the street moving…</p><div id="bar"><i></i></div><button id="start" class="btn green" hidden>Load the 3D model (5 MB)</button></div>
 
 <main id="story">
   <section class="step hero" data-act="hero">
@@ -31,27 +39,24 @@
       <p class="small">Joining takes 30 seconds. No spam, ever. Scroll to see the plan.</p>
     </div>
   </section>
+  <section class="step" data-act="today"><div class="card">
+    <h2>This is Marlee today</h2>
+    <p>About <strong>13,000 vehicles a day</strong> on one lane each way. The posted limit is 40 km/h. The City measured 15% of drivers going faster than <strong>52.8 km/h</strong>.</p>
+    <p>The sidewalks are narrow, and south of Roselawn there is nowhere to ride a bike except in traffic.</p>
+    <p>In ten years the project area saw <strong>343 collisions</strong>. One killed a person walking at Marlee and Eglinton.</p>
+    <p class="src">Source: <a href="https://www.toronto.ca/legdocs/mmis/2024/ie/bgrd/backgroundfile-245712.pdf">City staff report, May 2024</a> and <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/torontos-cycling-infrastructure/beltline-trail-gap-project/">project page</a></p></div></section>
   <section class="step long" id="s-build" data-act="build"><div class="card">
     <h2>What the City designed</h2>
     <ul><li>A raised two-way bike track on the west side, from Eglinton to Roselawn</li><li>A wider, accessible sidewalk beside it</li><li>Shorter crossings at Livingstone, Belgravia, Whitmore and Hopewell</li><li>A safe link over the Allen to the Kay Gardner Beltline</li><li>No through lanes for cars removed</li></ul>
     <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button></p>
     <p class="small">Keep scrolling to draw it across the street, or drag the line yourself.</p></div></section>
-  <section class="step" data-act="today"><div class="card">
-    <h2>This is Marlee today</h2>
-    <p>About <strong>13,000 vehicles a day</strong> on one lane each way. The posted limit is 40 km/h. The City measured 15% of drivers going faster than <strong>52.8 km/h</strong>.</p>
-    <p>The sidewalks are narrow, and south of Roselawn there is nowhere to ride a bike except in traffic.</p>
-    <p class="src">Source: <a href="https://www.toronto.ca/legdocs/mmis/2024/ie/bgrd/backgroundfile-245712.pdf">City staff report, May 2024</a></p></div></section>
-  <section class="step" data-act="gap"><div class="card">
-    <h2>A 475-metre gap</h2>
-    <p>The York Beltline Trail stops at Marlee. The Kay Gardner Beltline picks up on the far side of the Allen. In between, everyone on a bike is out on the road with the cars.</p>
-    <p>In ten years the project area saw <strong>343 collisions</strong>, one of which killed a person walking at Marlee and Eglinton.</p>
-    <p class="src">Source: <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/cycling-in-toronto/torontos-cycling-infrastructure/beltline-trail-gap-project/">City of Toronto project page</a></p></div></section>
-  <section class="step" data-act="seasons"><div class="card">
+  <section class="step long" data-act="seasons"><div class="card">
     <h2>People live here all year</h2>
-    <p>Kids walk home from school in January. Seniors walk to the bus in the snow. A street has to work on those days too.</p></div></section>
+    <p>Kids walk home from school in January. Seniors walk to the bus in the snow. A street has to work on those days too.</p>
+    <p class="row seg"><button data-built="0" aria-pressed="true">Today</button><button data-built="1" aria-pressed="false">As designed</button></p></div></section>
   <section class="step" data-act="ride"><div class="card">
     <h2>All the way to the Beltline</h2>
-    <p>Follow the new track up Marlee. Now picture your kid riding beside you.</p>
+    <p>Follow the new track up Marlee, along Roselawn and over the Allen to the Kay Gardner Beltline. Now picture your kid riding beside you.</p>
     <p class="row seg"><button data-ride="0">Ride it today</button><button data-ride="1">Ride it as designed</button></p></div></section>
 </main>
 
@@ -103,8 +108,10 @@ Thank you,
 document.addEventListener('click', e => { const b = e.target.closest('[data-mail]'); if (!b) return; navigator.clipboard.writeText(b.dataset.mail).then(() => { const t = document.getElementById('toast'); t.textContent = b.dataset.mail + ' copied!'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }); });
 </script>
 <script type="module">
+// until the model runs, the switch works on two stills of the same view
+document.addEventListener('click', e => { const b = e.target.closest('#story [data-built]'); if (!b || window.marlee && marlee.ready) return; const on = b.dataset.built === '1'; document.body.classList.toggle('built', on); document.querySelectorAll('[data-built]').forEach(q => q.setAttribute('aria-pressed', (q.dataset.built === '1') === on)); });
 const $ = q => document.querySelector(q), msg = $('#loadmsg'), start = $('#start'), fail = t => { document.body.classList.add('nomodel'); msg.textContent = t; $('#bar').hidden = true; };
-async function run() { start.hidden = true; $('#bar').hidden = false; msg.textContent = 'Building the neighbourhood…'; try { const m = await import('./model/js/app.js'); m.wire(); await m.boot($('#scene')); } catch (e) { console.error(e); fail('The 3D model could not start on this device. Everything else on the page still works.'); } }
+async function run() { start.hidden = true; $('#bar').hidden = false; msg.textContent = 'Getting the street moving…'; try { const m = await import('./model/js/app.js'); m.wire(); await m.boot($('#scene')); } catch (e) { console.error(e); fail('The 3D model could not start on this device. Everything else on the page still works.'); } }
 const c = navigator.connection, gl = document.createElement('canvas').getContext('webgl2');
 if (location.protocol === 'file:') fail('Open this page through a web server to see the 3D model.'); else if (!gl) fail('This browser cannot show the 3D model. Everything else on the page still works.');
 else if ((c && (c.saveData || /2g|3g/.test(c.effectiveType || '')))) { $('#bar').hidden = true; msg.textContent = 'See Marlee in 3D'; start.hidden = false; start.onclick = run; } else run();

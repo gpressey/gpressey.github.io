@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 export { THREE };
 export const HX = 588, HZ = 612, ROT = 14.199 * Math.PI / 180;
-export const S = { day: 172, hour: 15, built: 0, builtT: 0, cut: 0, cutT: 0, time: 0, quality: 1, snowAmt: 0, rain: 0, snowfall: 0, leaf: 1 };
+export const S = { day: 172, hour: 15, built: 0, builtT: 0, cut: 0, cutT: 0, time: 0, quality: 1, res: 1, snowAmt: 0, rain: 0, snowfall: 0, leaf: 1 };
 export const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function noiseTex() { const r = rng(5), a = new Uint8Array(65536); for (let i = 0; i < 65536; i++) a[i] = r() * 256; const t = new THREE.DataTexture(a, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }   // smooth noise is looked up, not computed: far quicker to compile and to draw
 export const U = {
   uTime: { value: 0 }, uSnow: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, uDay: { value: 172 }, uLitter: { value: 0 }, uGrass: { value: new THREE.Color(0x5f8a3a) },
   uSky: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uHour: { value: 12 },
-  uMap: { value: null }, uCover: { value: null }, uPal: { value: null }, uSplit: { value: 1e6 }, uFogO: { value: 0 }, uZ: { value: 1 }, uHi: { value: 0 }, uVis: { value: null }, uCls: { value: null }, uRoof: { value: null }, uBounce: { value: new THREE.Color() }, uFog: { value: 1 / 5200 }, uFow: { value: 0 }, uFowR: { value: 1 }, uBr: { value: new THREE.Vector4() }, uXmas: { value: 0 },
+  uMap: { value: null }, uCover: { value: null }, uPal: { value: null }, uSplit: { value: 1e6 }, uFogO: { value: 0 }, uZ: { value: 1 }, uHi: { value: 0 }, uVis: { value: null }, uCls: { value: null }, uRoof: { value: null }, uBounce: { value: new THREE.Color() }, uFog: { value: 1 / 5200 }, uFow: { value: 0 }, uNz: { value: noiseTex() }, uFowR: { value: 1 }, uBr: { value: new THREE.Vector4() }, uXmas: { value: 0 },
 };
 export const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 5000);   // keeps z < constant
 export const CUT_Z = 325.5;
@@ -25,7 +26,9 @@ export async function gz(name, type) {
 }
 export const coverURL = new URL('cover.webp', base).href;
 let HT, HW = 589;
-export function setHeights(b) { HT = new Uint16Array(b); }
+export function setHeights(b) {          // stored as differences from the plane through three neighbours, bytes split
+  const u = new Uint8Array(b), n = u.length / 2, h = new Uint16Array(n); for (let i = 0; i < n; i++) { const q = u[i] | u[n + i] << 8, d = q >> 1 ^ -(q & 1), c = i % HW, r = i >= HW; h[i] = d + (r && c ? h[i - HW] + h[i - 1] - h[i - HW - 1] : r ? h[i - HW] : c ? h[i - 1] : 0); } HT = h;
+}
 export function height(x, z) {
   const c = clamp((x + HX) / 2, 0, HW - 1.001), r = clamp((z + HZ) / 2, 0, HT.length / HW - 1.001), i = r | 0, j = c | 0, f = r - i, g = c - j, k = i * HW + j;
   return ((HT[k] * (1 - g) + HT[k + 1] * g) * (1 - f) + (HT[k + HW] * (1 - g) + HT[k + HW + 1] * g) * f) / 1000 - 20;
@@ -33,10 +36,10 @@ export function height(x, z) {
 // ---- materials: Lambert plus street-lamp light, snow, haze and the 'built' sweep
 const NOISE = `
 float h21(vec2 p){uvec2 q=uvec2(ivec2(floor(p*64.+.5)));q*=uvec2(1597334673u,3812015801u);uint n=(q.x^(q.y>>1))*1597334673u;n^=n>>15;n*=2246822519u;n^=n>>13;return float(n>>8)/16777216.;}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;return textureLod(uNz,(i+f*f*(3.-2.*f)+.5)/256.,0.).r;}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.3+vn(p*4.1+3.)*.2;}`;
 export const COMMON = `
-uniform float uTime,uSnow,uWet,uNight,uDay,uLitter,uHour,uSplit,uFogO,uZ,uHi,uFog,uXmas,uFow,uFowR;uniform vec4 uBr;uniform vec3 uGrass,uSky,uHaze,uSunCol,uSunDir;uniform vec3 uBounce;uniform sampler2D uMap,uVis,uCls,uRoof;
+uniform float uSnK,uTime,uSnow,uWet,uNight,uDay,uLitter,uHour,uSplit,uFogO,uZ,uHi,uFog,uXmas,uFow,uFowR;uniform vec4 uBr;uniform vec3 uGrass,uSky,uHaze,uSunCol,uSunDir;uniform vec3 uBounce;uniform sampler2D uMap,uVis,uCls,uRoof;
 varying vec3 vW;varying vec3 vWN;
 ${NOISE}
 vec2 mapUV(vec2 p){return vec2((p.x+${HX}.)/${2 * HX}.,(p.y+${HZ}.)/${2 * HZ}.);}`;
@@ -45,7 +48,7 @@ export function mat(o = {}, x = {}) {
   const m = new (x.basic ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial)(p); m.fog = false;
   if (!underground) { m.clippingPlanes = [cutPlane]; m.clipShadows = true; }
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, x.uniforms || {});
+    Object.assign(s.uniforms, U, { uSnK: { value: snow } }, x.uniforms || {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 uniform float uTime,uDay,uSnow,uNight;varying vec3 vW;varying vec3 vWN;${x.vhead || ''}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${x.vnormal || ''}`)
@@ -60,7 +63,7 @@ ${x.vend || ''}`);
     if (x.vpost) s.vertexShader = x.vpost(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\n${x.fhead || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-vec3 glow=vec3(0.);float snowK=${snow.toFixed(2)};
+vec3 glow=vec3(0.);float snowK=uSnK;
 ${sweep ? `${sweep > 0 ? 'if(gl_FragCoord.x<uSplit)discard;' : 'if(gl_FragCoord.x>=uSplit)discard;'}` : ''}
 ${x.frag || ''}
 {float up=smoothstep(.45,.8,vWN.y);float sn=up*snowK*smoothstep(0.,.35,uSnow*1.25-vn(vW.xz*.35)*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.95)*(.94+.06*vn(vW.xz*3.)),sn);}`)
@@ -77,7 +80,8 @@ vec3 g=vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)));g=mix(gl_FragColor.rgb,g,f*.
 ${underground || x.basic || lamp === 0 && snow === 0 ? '' : `{vec4 vs_=texture2D(uVis,mapUV(vW.xz+vWN.xz*2.2));float hh=clamp((vW.y-vs_.g)/vs_.b,0.,1.);float sv=mix(vs_.r,1.,hh*hh*(3.-2.*hh));sv=mix(.20,1.,sv);reflectedLight.indirectDiffuse*=sv;reflectedLight.indirectDiffuse+=diffuseColor.rgb*uBounce*(.55-.45*vWN.y)*(.35+.65*vs_.r)*exp(-max(vW.y-vs_.g,0.)*.09);}`}`);
     if (x.post) s.fragmentShader = x.post(s.fragmentShader);
   };
-  m.customProgramCacheKey = () => JSON.stringify([snow, sweep, lamp, x.key || '', x.frag || '', x.vert || '']);
+  const id = JSON.stringify([snow > 0, sweep, lamp, underground, x.lampH, x.frag, x.vert, x.vhead, x.vend, x.vnormal, x.fhead, x.post && x.key, x.vpost && x.key]); m.customProgramCacheKey = () => id;   // same code, same program: fewer to build
+  m.userData.key = x.key;
   return m;
 }
 export function geo(attrs, index) { const g = new THREE.BufferGeometry(); for (const k in attrs) g.setAttribute(k, attrs[k].isBufferAttribute ? attrs[k] : new THREE.BufferAttribute(attrs[k][0], attrs[k][1], attrs[k][2])); if (index) g.setIndex(index.isBufferAttribute ? index : new THREE.BufferAttribute(index, 1)); return g; }

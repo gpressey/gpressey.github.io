@@ -30,8 +30,10 @@ export async function loadGround(scene, net) {
   const [bin, meta] = await Promise.all([gz('ground.bin'), gz('ground.json', 'json')]);
   const M = { base: groundMat(0), now: groundMat(-1), next: groundMat(1) }, G = { base: new THREE.Group(), now: new THREE.Group(), next: new THREE.Group() };
   for (const k in M) M[k].side = THREE.FrontSide;
+  const u8 = new Uint8Array(bin); let vo = 0, io = meta.reduce((a, m) => a + m.v * 8, 0);
   for (const m of meta) {
-    const q = new Uint16Array(bin, m.o, m.v * 4), ix = m.w === 4 ? new Uint32Array(bin.slice(m.o + m.v * 8, m.o + m.v * 8 + m.i * 4)) : new Uint16Array(bin, m.o + m.v * 8, m.i), p = new Float32Array(m.v * 3), n = new Int8Array(m.v * 3), c = new Uint8Array(m.v);
+    const n4 = m.v, q = new Uint16Array(n4 * 4), ix = n4 > 65535 ? new Uint32Array(m.i) : new Uint16Array(m.i); for (let k = 0; k < 4; k++) { let a = 0; for (let i = 0; i < n4; i++) { const z = u8[vo + i] | u8[vo + n4 + i] << 8; a += z >> 1 ^ -(z & 1); q[i * 4 + k] = a; } vo += n4 * 2; } { const c = m.i; let hi = -1; for (let i = 0; i < c; i++) { const v = hi + 1 - (u8[io + i] | u8[io + c + i] << 8 | u8[io + c * 2 + i] << 16); ix[i] = v; if (v > hi) hi = v; } io += c * 4; }
+    const p = new Float32Array(m.v * 3), n = new Int8Array(m.v * 3), c = new Uint8Array(m.v);
     for (let i = 0; i < m.v; i++) { const x = q[i * 4] / 50 - HX - 4, z = q[i * 4 + 2] / 50 - HZ - 4, e = 1.5; p[i * 3] = x; p[i * 3 + 1] = q[i * 4 + 1] / 1000 - 20; p[i * 3 + 2] = z; c[i] = q[i * 4 + 3]; const a = height(x - e, z) - height(x + e, z), b = height(x, z - e) - height(x, z + e), l = 127 / Math.hypot(a, 2 * e, b); n[i * 3] = a * l; n[i * 3 + 1] = 2 * e * l; n[i * 3 + 2] = b * l; }
     const g = geo({ position: [p, 3], normal: [n, 3, true], aC: [c, 1] }, ix), o = new THREE.Mesh(g, M[m.k]); o.receiveShadow = true; G[m.k].add(o);
   }
@@ -63,7 +65,7 @@ function bridges(scene, net) {
   }
   const s = new THREE.Mesh(b.build(), mat({ vertexColors: true }, { key: 'conc', frag: 'diffuseColor.rgb*=.8+.3*fbm(vW.xz*.4+vW.y)-.12*smoothstep(.6,.9,vn(vec2(vW.x+vW.z,vW.y*.12)*2.2));' })); s.castShadow = s.receiveShadow = true; s.frustumCulled = false; scene.add(s);
   for (let t = 0; t < I.length; t += 3) { const [a, c, d] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3]; if ((P[c + 2] - P[a + 2]) * (P[d] - P[a]) - (P[c] - P[a]) * (P[d + 2] - P[a + 2]) < 0) { const q = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = q; } }
-  const gg = geo({ position: [new Float32Array(P), 3], aC: [new Float32Array(C), 1] }, new Uint32Array(I)); gg.computeVertexNormals(); const na = gg.attributes.normal; for (let i = 0; i < na.count; i++) if (na.getY(i) < 0) na.setXYZ(i, -na.getX(i), -na.getY(i), -na.getZ(i)); const m = groundMat(0); m.side = THREE.DoubleSide; const d = new THREE.Mesh(gg, m); d.receiveShadow = d.castShadow = true; d.frustumCulled = false; scene.add(d);
+  const gg = geo({ position: [new Float32Array(P), 3], aC: [new Float32Array(C), 1] }, new Uint32Array(I)); gg.computeVertexNormals(); const na = gg.attributes.normal; for (let i = 0; i < na.count; i++) if (na.getY(i) < 0) na.setXYZ(i, -na.getX(i), -na.getY(i), -na.getZ(i)); const m = groundMat(0); m.side = THREE.DoubleSide; const d = new THREE.Mesh(gg, m); d.receiveShadow = d.castShadow = true; d.frustumCulled = false; d.userData.late = 1; scene.add(d);
 }
 export const DEEP = -27;
 function block(scene) {               // the block of earth the model stands on

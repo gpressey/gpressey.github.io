@@ -1,5 +1,5 @@
-// What the rider sees of their own bike, and the dashed line that marks the gap between the two Beltline trails.
-import { THREE, U, mat, B, hex } from './core.js';
+// What the rider sees of their own bike.
+import { THREE, mat, B, hex } from './core.js';
 export function handlebars(scene) {
   const b = new B(), blk = hex(0x1b1c1f), met = hex(0xa9adb0), teal = hex(0x1f8f8a), skin = hex(0xb98563), coat = hex(0xd1662e), brass = hex(0xc9a24a), Z = .60, Y = 1.03, g = new THREE.Group();
   // swept-back city bar
@@ -17,10 +17,4 @@ export function handlebars(scene) {
   const m = new THREE.Mesh(b.build(), mat({ vertexColors: true, snow: 0, side: THREE.DoubleSide }, { key: 'bars' })); m.frustumCulled = false; m.receiveShadow = true; g.add(m); g.visible = false; scene.add(g);
   const ax = new THREE.Vector3(0, 0, Z - .03); g.userData.steer = (t, s) => { const c = Math.cos(t * .5), n = Math.sin(t * .5); m.rotation.y = t * .5; m.position.set(ax.x - (ax.x * c + ax.z * n), Math.sin(s * 5.1) * .0016, ax.z - (-ax.x * n + ax.z * c)); };
   return g;
-}
-export function gapLine(scene, R, at) {
-  const P = [], D = [], I = [], a = 284, b = 748, n = 230; for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n, c = at(R, s), x = Math.cos(c.a) * 1.9, z = -Math.sin(c.a) * 1.9; P.push(c.x - x, c.y + .5, c.z - z, c.x + x, c.y + .5, c.z + z); D.push(s - a, s - a); if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(D, 1)); g.setIndex(I); const u = { k: { value: 0 }, uTime: U.uTime };
-  const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute float aD;varying float d;void main(){d=aD;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k,uTime;varying float d;void main(){float s=smoothstep(.30,.34,abs(fract(d/15.-uTime*.12)-.5));gl_FragColor=vec4(mix(vec3(1.7,.42,.05),vec3(1.9,.62,.12),s),(1.-s)*k*step(d,k*470.));}' })); o.renderOrder = 9; o.frustumCulled = false; o.visible = false; scene.add(o);
-  o.show = (w, f) => { u.k.value += (w - u.k.value) * f; o.visible = u.k.value > .01; }; return o;
 }
