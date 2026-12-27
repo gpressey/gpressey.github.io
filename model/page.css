@@ -132,8 +132,10 @@ body:not([data-act=hero]) .cue{opacity:0;visibility:hidden}.back{margin-top:1.8r
 /* last caption: four views and the ride */
 .spots{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0 .55rem}.spots button{border:0;border-radius:13px;background:#ffffff8c;color:var(--navy);text-align:left;font-weight:750;font-size:1.04rem;line-height:1.15;padding:.6rem .8rem;min-height:46px;transition:background .2s,color .2s}.spots button:hover{background:#ffffffd0}.spots small{display:block;font-size:.84rem;font-weight:550;letter-spacing:0;margin-top:.1rem}.spots button[aria-pressed=true]{background:var(--navy);color:#fff}
 .ridebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:50px}.ridebtn svg{width:1.95rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.spot .step[data-act=ride] .card{bottom:calc(var(--b) + 9.1rem)}
-@media (max-width:900px){.spots{gap:.4rem;margin:.6rem 0 .4rem}.spots button{padding:.42rem .7rem;font-size:.98rem}.spots small{font-size:.79rem;margin-top:0}.ridebtn{min-height:46px;padding:.5rem}.spot .step[data-act=ride] .card{bottom:calc(var(--b) + 6.35rem)}.spot .step[data-act=ride] :is(.sub,h2){display:none}.spot .spots{margin-top:0}}
+.spot .step[data-act=ride] .card{bottom:calc(var(--b) + var(--dh))}
+@media (max-width:900px){.spots{gap:.4rem;margin:.6rem 0 .4rem}.spots button{padding:.42rem .7rem;font-size:.98rem}.spots small{font-size:.79rem;margin-top:0}.ridebtn{min-height:46px;padding:.5rem}.spot .step[data-act=ride] :is(.sub,h2){display:none}.spot .spots{margin-top:0}}
 @media (max-height:760px) and (min-width:901px){.spot .step[data-act=ride] .sub{display:none}}
 body[data-act=ride] .h-drag{display:none}
 @media (max-width:900px),(pointer:coarse){.biking #fwd{display:none!important}}@media (max-width:900px){.biking .places,.biking .stat{display:none!important}.biking .ridebar{right:50%;transform:translateX(50%)}}
+.pc{display:flex;flex-direction:column;align-items:flex-start}.pc .badge{margin:0 0 .7rem}.pc .ask{margin-top:auto;padding-top:.8rem;font-weight:750;font-size:1.15rem;line-height:1.25;color:#12307c}
+#campaign .intro,.pc .ask{text-wrap:balance}

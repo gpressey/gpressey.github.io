@@ -54,9 +54,9 @@ if (!(navigator.connection && (navigator.connection.saveData || /2g|3g/.test(nav
 
 <div id="campaign">
   <section class="context"><h2>What we're asking for</h2>
-    <p class="intro">Toronto proposed two projects that would transform Marlee Avenue and Eglinton into safe, walkable, bikeable streets for our growing neighbourhood.<br>Both are stalled.</p>
-    <div class="cards"><div class="pc"><h3>Beltline Gap Connection</h3><p>A protected, two-way bike track along Marlee Avenue from Eglinton to Roselawn, and on to the Beltline. Council approved it in June 2024. In May 2025, on Councillor Colle's motion, Council took the Marlee section out and paused the rest for more study.</p><span class="badge">⏸ Paused since May 2025</span></div>
-    <div class="pc"><h3>EglintonTOday</h3><p>Bike lanes and pedestrian improvements along Eglinton that would link Marlee to communities across the city. They were to follow the opening of Line 5. Line 5 is open, and Marlee to Bathurst is still waiting.</p><span class="badge">⏸ Still waiting</span></div></div></section>
+    <p class="intro">Two City projects would make Marlee and Eglinton safe to walk and bike. Both are stalled.</p>
+    <div class="cards"><div class="pc"><span class="badge">Paused since May 2025</span><h3>Beltline Gap Connection</h3><p>A protected bike track up Marlee and on to the Beltline. Council approved it in 2024, then took Marlee out in 2025.</p><p class="ask">Put Marlee back in, and build it.</p></div>
+    <div class="pc"><span class="badge">Still waiting</span><h3>EglintonTOday</h3><p>Bike lanes and safer walking on Eglinton, due once Line 5 opened. It's open now.</p><p class="ask">Build Marlee to Bathurst.</p></div></div></section>
   <section class="write" id="write"><h2>Write to our Councillor</h2><p>Send a quick note to Councillor Colle and Mayor Chow asking them to move these projects forward.</p>
     <div class="letter">Dear Councillor Colle and Mayor Chow,
 
@@ -104,6 +104,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-mail
 { const st = [...document.querySelectorAll('.step')], camp = document.getElementById('campaign'), B = document.body; let was;
   const caps = () => { if (B.classList.contains('exploring')) return; const m = innerHeight * .5; let k = 0; st.forEach((e, i) => { if (e.getBoundingClientRect().top <= m) k = i; }); const act = camp.getBoundingClientRect().top < innerHeight * .8 ? 'end' : st[k].dataset.act; if (act === was) return; was = act; B.dataset.act = act; st.forEach(e => e.classList.toggle('on', e.dataset.act === act)); };
   addEventListener('scroll', caps, { passive: true }); addEventListener('resize', caps); caps();
+  { const d = document.querySelector('.dock'); new ResizeObserver(() => { if (d.offsetHeight) d.parentElement.style.setProperty('--dh', d.offsetHeight + 14 + 'px'); }).observe(d); }   // captions always clear the switch, whatever the text size
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, to = y => scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
   document.querySelector('.cue').addEventListener('click', () => { const r = st[1].getBoundingClientRect(); to(scrollY + r.top + r.height * .25 - innerHeight * .5); });
   document.querySelector('.again').addEventListener('click', () => to(document.getElementById('s-build').getBoundingClientRect().top + scrollY + innerHeight * 1.2));
