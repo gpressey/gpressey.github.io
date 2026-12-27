@@ -174,6 +174,9 @@ OUT['stops'] = [[*r2([p[0], sm(H, *p), p[1]]), facing(p), q['STOP_NAME'], sorted
 OUT['bridges'] = [dict(ct=r2(b['ct']), ax=r2(b['ax']), s=[round(b['s0'], 2), round(b['s1'], 2)], full=r2(np.array(b['full'].exterior.coords)), road=r2(np.array(b['road'].exterior.coords)), y=r2([BR(b['ct']+b['ax']*s) for s in np.linspace(b['s0'], b['s1'], 9)])) for b in BRS if inb(b['ct'], 0)]
 OUT['busway'] = r2(np.array([L['busline'].interpolate(s).coords[0] for s in np.arange(0, L['busline'].length, 3.)]))
 OUT['greenway'] = r2(np.array(L['greenway'].coords))
+# concrete noise walls along the Allen: mapped in OpenStreetMap on the east side and the west side south of Ridelle. North of there on the west
+# they are hidden by trees in the aerial, so that piece is placed along the top of the slope (the owner confirms walls on both sides).
+OUT['noise'] = [r2([P[i] for i in w['nodes']]) for w in W if w['tags'].get('barrier') == 'wall' and (w['tags'].get('wall') == 'noise_barrier' or w['tags'].get('note') == 'noise wall') and P[w['nodes'][0]][1] < 262] + [[[-37, -151], [-36.6, -108], [-36.8, -67]]]; print('noise walls', len(OUT['noise']))
 OUT['trail'] = [r2(np.array(t.intersection(BB).coords)) for t in L['trail_lines'] if t.intersects(BB) and t.length > 20 and t.intersection(BB).geom_type == 'LineString']
 # ---------------------------------------------------------------- markings  (white 0, yellow 1, green 2, blue-grey 3)
 MK = {'base': [], 'now': [], 'next': []}; zone = L['project']['zone']; shapely.prepare(zone)

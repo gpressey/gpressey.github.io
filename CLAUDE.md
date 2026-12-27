@@ -46,6 +46,8 @@ Known gaps in the sources, already corrected: overhead wires in the lidar looked
 - Bikes and the opening ride stop at signals (`stopAt`); the ride also 'presses the button' (`press`) so it never waits long. Cars stop behind crosswalks (`L.hb`).
 - Pavement symbols follow the City drawing: upright for the traveller, keep right; on the shared path the order is person, bike, arrow (`lane()` in `net.py`).
 - Porches and stairs measure the free space first (`street()` in `buildings.js`) and turn along the wall if short of room.
+- Last caption (`ride`): four still camera views (`SPOTS`, `setSpot`, `body.spot`) and one 'Ride the track' button. The today / as designed switch shows only after a view is picked; the ride has its own in the top bar.
+- Noise walls on both sides of the Allen (`net.noise`, drawn in `props.js`; owner confirmed they are solid walls, not fences). The west piece from Ridelle to Elm Ridge and the 3.1 m height are estimates; none is drawn north of Elm Ridge.
 - Explore opens on `VIEWS.above`: 75 m over Eglinton looking up Marlee.
 
 - Turning cars give way (`conflicts`, `yielding` in `traffic.js`): each turn knows where it meets crosswalks and new bike routes. Today, turning cars stay behind bikes in the lane.
